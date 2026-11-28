@@ -24,6 +24,8 @@ $$
 
 That example gives a future solver a specific check. When adding a root $r$, compare $2r^2$ against the sums already present. A different collision, $1^2+8^2=4^2+7^2$, involves four distinct roots. Is a note about each kind of failure more useful than two more worked examples of the same kind? That is a question the experiment can answer.
 
+NOTE: Variatio is not a project about Sidon sets: its protocol (a language model chooses variants, a fresh session inherits the notes, and selection strategies are compared under a fixed budget) is meant for any mathematical problem whose attempts can be checked independently, and Erdős Problem 773 is only the first case study.
+
 ## The experiment
 
 Each strategy gets the same exploration budget and the same space for notes. The three variant-selection strategies choose the same number of problems from a common pool.
