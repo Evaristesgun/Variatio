@@ -4,7 +4,7 @@
 
 Suppose a language model has an afternoon to look for a large Sidon set of squares. It could spend the whole time on the target problem, or it could work through simpler variants and leave notes for a second attempt. Variatio asks which choice helps most. The test is what a fresh session of the same model can construct on an unseen instance using those notes.
 
-The project is at the design stage, and it studies how a language model should spend a fixed exploration budget on a hard mathematical problem: on the problem itself, or on simpler variants that leave reusable notes. Each strategy (direct search, random variants, easiest-first, and complementary variants) produces notes under the same budget. A fresh session of the same model then uses them to build constructions on unseen instances. Every answer is checked by an exact verifier. The first case study is Erdős Problem 773: large Sidon sets among the squares. The first milestone is a verifier that can explain why a proposed set fails.
+The [verifier and exact search](verifier.py) are implemented for the first case study, Erdős Problem 773. The next milestone is to pilot four exploration strategies on development instances.
 
 ## The first case study
 
@@ -45,9 +45,30 @@ The primary comparison is **complementary variants versus random selection**. On
 
 We will also rerun the evaluation after removing counterexamples from the notes. Tracking both validity and set size lets us see whether a warning prevents an invalid submission while leaving the size of valid constructions unchanged.
 
-## First milestone
+## Run the verifier
 
-1. Write a verifier that either accepts a root set or returns two different pairs with the same square sum.
-2. Check it against exhaustive search at $N=6$ and $N=7$. Both optima are 6, and among the first seven squares the only collision is the one at 50.
-3. Pilot the four strategies on development instances. Use the pilot to set the budget, then freeze a separate test set for the main comparison.
+From the repository root, install NumPy with `python3 -m pip install numpy`, then try the two collision types and an exact search.
 
+```python
+from verifier import collision_type, largest_sidon, verify
+
+for roots in ([1, 5, 7], [1, 4, 7, 8]):
+    pairs = verify(roots)
+    print(pairs, collision_type(*pairs))
+
+size, roots = largest_sidon(8)
+print(size, roots)  # 7 [1, 2, 3, 4, 5, 6, 8]
+assert verify(roots) is None
+```
+
+For distinct positive integer roots, `verify` scans unordered pairs in sorted order, including self-pairs. It returns the first two pairs with the same sum, or `None` if all sums are distinct. The example finds `((1, 7), (5, 5))` at 50 and `((1, 8), (4, 7))` at 65.
+
+## Exact search results
+
+`largest_sidon(N)` returns the optimum size and one set of roots attaining it. It tries including and excluding each root in increasing order, stores the square sums for the current branch, and prunes a branch when the remaining roots cannot improve the best size.
+
+| Root bound $N$ | 6 | 7 | 8 | 20 | 30 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Optimum $F(N)$ | 6 | 6 | 7 | 13 | 18 |
+
+At $N=7$, all seven roots contain the collision at 50, while the first six roots pass. At $N=8$, replacing 7 with 8 lets the set grow to seven roots. These exact optima provide benchmarks for the planned strategy pilot.
