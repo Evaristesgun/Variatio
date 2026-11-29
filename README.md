@@ -2,7 +2,7 @@
 
 **Which variants should a model study to build a corpus for a problem that has almost none?**
 
-Many open problems in mathematics have very little to learn from: a few papers, a short table of small cases, and no worked examples. Variatio builds a corpus for such a problem by exploration. A Transformer language model chooses simpler variants of the target problem, works through them, and records what it finds together with verified examples. A corpus is judged by transfer: how well a fresh model that has only the corpus does on unseen instances of the target problem.
+Many open problems in mathematics have very little to learn from: a few papers, a short table of small cases, and no worked examples. Variatio builds a corpus for such a problem by exploration. A Transformer language model chooses simpler variants of the target problem, works through them, and records what it finds together with verified examples. A corpus is judged by transfer: how well a fresh model that has only the corpus does on unseen instances of the target problem. Our long-term aim is to build a corpus of verified constructions, counterexamples, and research notes that mathematicians or AI systems can use to work toward solving the original problem.
 
 The research question is which variants to choose. Variatio compares selection strategies under a fixed budget, in a controlled experiment whose protocol is fixed before the main runs.
 
