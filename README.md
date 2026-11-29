@@ -23,7 +23,7 @@ A single problem can also leave every measurement at the floor. If the corpus fr
 
 These rules hold for every problem and every run.
 
-1. **Knowledge cutoff, not historical text.** The solver is a small decoder-only Transformer trained from scratch, so its knowledge is exactly its corpus. A corpus contains only objects that the verifier has checked (constructions, rejected sets with their exact collisions, computed values), written as token sequences. It never contains algebraic constructions taken from the literature, certificates of upper bounds, or test instances. An object that search finds inside a variant is allowed even when it coincides with a known construction.
+1. **Knowledge cutoff, not historical text.** The solver is a small decoder-only Transformer (Textor Minor) trained from scratch, so its knowledge is exactly its corpus. A corpus contains only objects that the verifier has checked (constructions, rejected sets with their exact collisions, computed values), written as token sequences. It never contains algebraic constructions taken from the literature, certificates of upper bounds, or test instances. An object that search finds inside a variant is allowed even when it coincides with a known construction.
 2. **Known answers score; they never train.** Where the best answer is known, it is used to score submissions and, after the runs, to label which variants lay on the path to it. It is never placed in a solver's corpus. Labels learned on one problem are always tested on another.
 3. **Variants come from rules.** The pool for each problem is enumerated by a script from the grammar below, not chosen by hand or by a pretrained language model that already knows the answer. The pool file is hashed and timestamped before any result is seen.
 4. **Designer leakage is audited.** The author of the grammar has read the literature, so leakage can be controlled but not removed. The value tables for each axis are written for one problem and applied mechanically to the rest. Ten blind pools are sampled uniformly from the same grammar, and the share of "on-path" variants in the real pool is compared with them.
@@ -161,13 +161,13 @@ At $m=183$ and $m=273$ only the symmetry variant reaches the extremal structure,
 - [x] Exact verifier and exact search for Erdős Problem 773
 - [ ] Freeze the grammar and hash the pools; build a common verifier interface for the suite
 - [ ] Layer 1: search reach for every variant of every problem
-- [ ] Positive control: a small Transformer on Sidon sets in $[M]$ beats search at a matched budget for $M$ between 200 and 600, or the failure is diagnosed before going further
+- [ ] Textor Minor passes the equivalence test against a reference implementation
+- [ ] Positive control: Textor Minor on Sidon sets in $[M]$ beats search at a matched budget for $M$ between 200 and 600, or the failure is diagnosed before going further
 - [ ] Layer 2 and Experiments 1 and 2
 - [ ] Train the screener and run the leave-one-problem-out and closed-loop tests
 - [ ] Apply the screener to Erdős Problem 773
-- [ ] Reproduce the main result with [Textor Minor](https://github.com/Evaristesgun/Textor_Minor) once it matches a reference implementation on the same data and seeds
 
-The positive control and Layer 2 use a reference small-Transformer implementation, so that corpus effects are not mixed up with bugs in a model written from scratch.
+The solver is [Textor Minor](https://github.com/Evaristesgun/Textor_Minor), a decoder-only Transformer written from scratch for this project. Before it carries the positive control or Layer 2, it has to pass an equivalence test: trained on the same data in the same order as a reference implementation (nanoGPT or makemore), starting from the same initial weights, its training and validation loss curves must agree within a tolerance fixed in advance. This keeps corpus effects from being mixed up with bugs in a model written from scratch. Layer 1 needs no model and can run before the test passes.
 
 ## Fixed before the main runs
 
