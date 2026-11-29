@@ -1,10 +1,26 @@
 # Variatio
 
-**Which mathematical variants are worth exploring first?**
+**Which variants should a model study to build a corpus for a problem that has almost none?**
 
-Suppose a language model has an afternoon to look for a large Sidon set of squares. It could spend the whole time on the target problem, or it could work through simpler variants and leave notes for a second attempt. Variatio asks which choice helps most. The test is what a fresh session of the same model can construct on an unseen instance using those notes.
+Many open problems in mathematics have very little to learn from: a few papers, a short table of small cases, and no worked examples. Variatio builds a corpus for such a problem by exploration. A Transformer language model chooses simpler variants of the target problem, works through them, and records what it finds together with verified examples. A corpus is judged by transfer: how well a fresh model that has only the corpus does on unseen instances of the target problem.
 
-The [verifier and exact search](verifier.py) are implemented for the first case study, Erdős Problem 773. The next milestone is to pilot four exploration strategies on development instances.
+The research question is which variants to choose. Variatio compares selection strategies under a fixed budget, in a controlled experiment whose protocol is fixed before the main runs.
+
+Variatio is not a project about Sidon sets: its protocol (a language model chooses variants, the corpus is carried to a fresh model, and selection strategies are compared under a fixed budget) is meant for any mathematical problem whose attempts can be checked independently, and Erdős Problem 773 is only the first case study.
+
+The [verifier and exact search](verifier.py) are implemented for the first case study. The next milestone is a greedy baseline and a pilot of the four strategies on development instances.
+
+## What the experiment tests
+
+Variatio does not try to resolve Erdős Problem 773. The experiment works at three levels.
+
+| Level | First case study |
+| --- | --- |
+| Target problem | Is $F(N)=N^{1-o(1)}$? An asymptotic question that no finite computation can settle. |
+| Proxy task | Construct Sidon sets of squares on held-out instances. Every submission is checked exactly. |
+| Object of study | Strategies for choosing the variants that make up the corpus. |
+
+The proxy has to follow what the target problem asks. Since 773 asks about growth, small instances are a poor test. At $N=30$ the greedy rule below finds 17 roots against an optimum of 18, so almost any method scores near the top. Small instances also overstate the growth rate: $\log|A|/\log N$ is about $0.85$ for the optimum at $N=30$, while the greedy set falls from $0.73$ at $N=1000$ to $0.71$ at $N=30{,}000$. Exact optima on small instances are therefore development checks, and the main scores come from instances far beyond exact search.
 
 ## The first case study
 
@@ -14,7 +30,7 @@ $$
 F(N)=N^{1-o(1)}.
 $$
 
-The experiment studies finite instances. Every valid construction gives a lower bound that a short program can check. Published values for small instances provide independent checks on that program. [Erdős Problem 773](https://www.erdosproblems.com/773) · [OEIS A390813](https://oeis.org/A390813)
+The known lower bounds are of order $N^{2/3}$ and the best upper bound is $N^{1-c/\log\log N}$, so the open question is the exponent. Published values for small instances provide independent checks on the verifier. [Erdős Problem 773](https://www.erdosproblems.com/773) · [OEIS A390813](https://oeis.org/A390813)
 
 Consider a variant that checks only pairs of *distinct* roots. The roots $\{1,5,7\}$ pass that test. Restoring the original condition exposes a collision at 50.
 
@@ -22,30 +38,51 @@ $$
 1^2+7^2=5^2+5^2=50.
 $$
 
-That example gives a future solver a specific check. When adding a root $r$, compare $2r^2$ against the sums already present. A different collision, $1^2+8^2=4^2+7^2$, involves four distinct roots. Is a note about each kind of failure more useful than two more worked examples of the same kind? That is a question the experiment can answer.
+A corpus entry built from this variant records the rejected set, the exact collision and the condition it violates. A different collision, $1^2+8^2=4^2+7^2$, involves four distinct roots. Is an entry about each kind of failure worth more than two more worked examples of the same kind? That is a question the experiment can answer.
 
-NOTE: Variatio is not a project about Sidon sets: its protocol (a language model chooses variants, a fresh session inherits the notes, and selection strategies are compared under a fixed budget) is meant for any mathematical problem whose attempts can be checked independently, and Erdős Problem 773 is only the first case study.
+## Building a corpus
 
-## The experiment
-
-Each strategy gets the same exploration budget and the same space for notes. The three variant-selection strategies choose the same number of problems from a common pool.
+Each strategy gets the same exploration budget and produces a corpus of the same size. The three variant-selection strategies choose the same number of variants from a common pool, and the pool itself is generated by the model from a fixed prompt, so no strategy benefits from hand-picked variants.
 
 | Strategy | How it spends the exploration budget |
 | --- | --- |
-| Direct search | Work on small instances of the original problem and record what helps. |
+| Direct search | Work on small instances of the original problem only. |
 | Random selection | Draw variants uniformly at random and explore them. |
 | Easiest first | Choose the variants rated most tractable before exploration. |
 | Complementary variants | Prefer tractable variants with an explicit connection to the target, giving priority to obstacles that earlier selections have yet to cover. |
 
-Each note records what changed in the problem, what was tried, what evidence can be independently checked, and when the observation applies. A failed construction can earn its place by identifying an exact collision.
+Each corpus entry records
+
+- what changed relative to the target problem,
+- what was tried,
+- verified examples, meaning constructions the verifier accepts and counterexamples it rejects together with the exact collision,
+- when the observation applies.
+
+Every example in a corpus is checked by the same verifier used in evaluation. Statements that the verifier cannot check are marked as unverified.
+
+## Using a corpus
+
+Every model in the experiment is a Transformer. A corpus is used in two ways.
+
+1. **In context.** A fresh session of the same language model receives the corpus and nothing else. It submits a program that takes $N$ and a set of allowed roots and returns roots whose squares it claims are Sidon. A program has to keep working as $N$ grows, which a single searched set does not.
+2. **In training.** A small decoder-only Transformer is trained from scratch on the verified examples in the corpus, written as token sequences, and then samples candidate sets for held-out instances. This arm follows the in-context pilot.
 
 ## What counts as success?
 
-Before the main runs, we will fix the test instances, prompts, model version, token limits and search runtime. Each evaluation starts in a fresh session with the notes from one strategy. Two test sets measure different kinds of transfer. One increases $N$. The other changes which roots may be used.
+Before the main runs, we will fix the test instances, prompts, model version, token limits, corpus size and runtime. Each evaluation starts from one strategy's corpus. Two test sets measure different kinds of transfer.
 
-The primary comparison is **complementary variants versus random selection**. On each instance, the score is the size of the largest verified set submitted within budget, or zero if every submission fails. We will average repeated runs within each instance and report paired differences separately for the two test sets. The direct-search comparison asks whether exploring variants was worth the time at all.
+- **Larger $N$.** Held-out instances from $N=10^3$ to $N=10^5$, well beyond exact search.
+- **Restricted roots.** Instances whose allowed roots form a given set $A$ rather than $\{1,\ldots,N\}$. This is close to Erdős's own question about the largest Sidon subset of $\{a^2 : a\in A\}$.
 
-We will also rerun the evaluation after removing counterexamples from the notes. Tracking both validity and set size lets us see whether a warning prevents an invalid submission while leaving the size of valid constructions unchanged.
+On each instance, the score is the size of the largest verified set divided by the size of the greedy set on the same instance, or zero if every submission fails. The greedy rule takes the allowed roots in increasing order and adds each one that creates no collision. Runtime limits keep a submission from winning by search time alone. Fitted growth exponents are reported, but they are not primary scores, since exponents measured at finite $N$ drift.
+
+The primary comparison is **complementary variants versus random selection**. We will average repeated runs within each instance and report paired differences separately for each test set and each way of using the corpus. The direct-search comparison asks whether exploring variants was worth the time at all.
+
+We will also rerun the evaluation after removing counterexamples from each corpus. Tracking both validity and set size shows whether a counterexample prevents invalid submissions while leaving the size of valid constructions unchanged.
+
+## Related work
+
+PatternMiner (Zeng et al., 2026, [arXiv:2611.33966](https://arxiv.org/abs/2611.33966)) trains and interprets small models to generate conjectures, and reports that its agents often restrict problems to tractable subclasses or shift questions, without testing which such choices help. PatternBoost (Charton et al., 2024, [arXiv:2411.00566](https://arxiv.org/abs/2411.00566)) alternates local search with Transformer training on good constructions. Variatio's training arm resembles its training step, but asks which variants should supply the data. FunSearch (Romera-Paredes et al., 2024) and AlphaEvolve (Novikov et al., 2025) evolve programs against a score on the target problem itself. Variatio fixes the budget and measures what a corpus built from other problems transfers.
 
 ## Run the verifier
 
@@ -72,5 +109,6 @@ For distinct positive integer roots, `verify` scans unordered pairs in sorted or
 | Root bound $N$ | 6 | 7 | 8 | 20 | 30 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Optimum $F(N)$ | 6 | 6 | 7 | 13 | 18 |
+| Greedy | 6 | 6 | 7 | 12 | 17 |
 
-At $N=7$, all seven roots contain the collision at 50, while the first six roots pass. At $N=8$, replacing 7 with 8 lets the set grow to seven roots. These exact optima provide benchmarks for the planned strategy pilot.
+At $N=7$, all seven roots contain the collision at 50, while the first six roots pass. At $N=8$, replacing 7 with 8 lets the set grow to seven roots. The greedy row shows why these instances serve as development checks rather than test instances: the gap to the optimum is at most one root.
