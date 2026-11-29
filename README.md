@@ -67,7 +67,7 @@ The pool for a problem starts from its target and contains every replacement of 
 **Labels.** Each problem has a base corpus built by direct search on small target instances. The value of a variant $v$ is
 
 $$
-\operatorname{value}(v)=\mathbb E\big[\text{score}(\text{base with part replaced by } v)\big]-\mathbb E\big[\text{score}(\text{base})\big],
+\text{value}(v)=\mathbb E\big[\text{score}(\text{base with part replaced by } v)\big]-\mathbb E\big[\text{score}(\text{base})\big],
 $$
 
 with the token budget held fixed and the expectation taken over independent corpora. Layer 1 gives a reach label for every variant. Layer 2 gives a transfer label for the variants with room left above their reach.
