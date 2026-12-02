@@ -1,11 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# - `verify(roots)`: `roots` is an iterable of distinct positive integers. Return `None` if their squares are Sidon. Otherwise return `((a, b), (c, d))` with $a < b$, $c < d$ and $a^2 + b^2 = c^2 + d^2$. Scan pairs in this order: sort the roots, then for each $a$ take each $b > a$ in sorted order. At the first repeated sum, return the earlier pair and then the current pair. Raise `ValueError` on a duplicate or non-positive root.
-# - `collision_type(p, q)`: return `"self-pair"` or `"four distinct"`.
-# - `largest_sidon(N)`: return `(F(N), roots)`, where `roots` is one optimal subset of $\{1, \dots, N\}$.
-
-
 import numpy as np
 
 def verify(roots):
@@ -65,5 +60,35 @@ def largest_sidon(N):
     track(1)
     return (len(B), B)
 
+def greedy(roots):
+    roots = np.asarray(list(roots))
 
+    if roots.ndim != 1:
+        raise ValueError("1-Dimension only")
+    elif roots.size == 0:
+        return []
+    elif not np.issubdtype(roots.dtype, np.integer):
+        raise ValueError("Integer only")
+    elif np.any(roots <= 0):
+        raise ValueError("Natural Numbers only")
+    elif np.unique(roots).size != roots.size:
+        raise ValueError("No repetition")
+    elif roots.size == 1:
+        return roots.tolist()
+    else:
+        r = np.sort(roots).tolist()
+        
+    S = []
+    D = set()
+    for i in range(len(r)):
+        notin = True
+        for j in S:
+            if r[i]**2 + j**2 in D:
+                notin = False
+                break
+        if notin:
+            S.append(r[i])
+            for j in S:
+                D.add(r[i]**2 + j**2)
+    return S
 
