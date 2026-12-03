@@ -6,8 +6,10 @@ import numpy as np
 def verify(roots):
     roots = np.asarray(list(roots))
     l = roots.size
-    if l < 2: # non-empty
+    if l == 0: # non-empty
         return None
+    elif l < 2: 
+        raise ValueError("Too few elements")
     if l != np.unique(roots).size or np.any(roots <= 0):
         raise ValueError("No duplicate or non-positive root")
     r = np.sort(roots)
