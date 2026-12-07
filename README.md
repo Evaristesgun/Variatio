@@ -201,3 +201,26 @@ For distinct positive integer roots, `verify` scans unordered pairs in sorted or
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Optimum $F(N)$ | 6 | 6 | 7 | 13 | 18 |
 | Greedy | 6 | 6 | 7 | 12 | 17 |
+
+## Technique integration log
+
+### TI-VA-20261206-1 · Budget-robustness check for Layer 1 reach labels
+
+- Status: recommended  
+- Source: reporting search results as a function of budget and cost unit. Tuyen Tran and Raffay Hamid, *The Economics of LLM-Driven Program Search: What Model, Method, and Budget Achieve*, [arXiv:2612.04951](https://arxiv.org/abs/2612.04951) (submitted 3 Dec 2026).  
+- Change: Every Layer 1 search run stores its best-so-far trace (verifier calls used against the best verified, lifted target score so far), not only the score at the end of the budget; before the main Layer 1 runs, the positive control is used to check whether the ranking of variants by reach depends on the budget chosen. Why it matters (as reported): across 20 search tasks, 7 of them mathematical constructions, the paper finds that the cost unit decides which search method leads. On 15 tasks with one model, the method that did best against independent sampling was CodeEvolve when cost was counted in attempts and Parallel Greedy when it was counted in net tokens or price-weighted tokens. In its budget test (one model, three tasks, five seeds), going from 1,000 to 3,000 attempts tripled the cost, and most changes in the best score were small relative to their spread across seeds, with signs that differed between tasks and methods. A reach label measured at a single budget can therefore reflect the budget as much as the variant. Variatio already counts budget in verifier calls; this entry checks that the reach ranking is stable around the budget that will be fixed. Cost: one stored trace per run and one extra analysis. On the positive control each run goes to $3B$ verifier calls instead of $B$, where $B$ is the per-variant exploration budget the protocol will fix; the budgets $B/3$ and $B$ are read from the same trace, so no other search is needed.  
+- Work:  
+  - `best_so_far_trace(run_log)`: input the ordered log of one search run (each verifier call, with the lifted target score of any object it accepted); output an array of pairs (verifier calls used, best verified target score so far), non-decreasing in both coordinates.  
+  - `reach_at(trace, budget)`: input a trace and a budget in verifier calls; output the best target score reached within that budget.  
+  - `rank_agreement(reach_table, b1, b2, n_boot)`: input reach per (variant, seed) at budgets `b1` and `b2`; output Kendall's ${\tau }_{b}$ between the seed-averaged rankings of variants at the two budgets, and a bootstrap 95% CI obtained by resampling seeds within each variant.  
+  - Checks, kept with the existing verifier checks: traces are monotone; `reach_at` at the last call equals the run's final best score; identical rankings give ${\tau }_{b}=1$ and reversed rankings give ${\tau }_{b}=-1$.  
+- Preregistration:  
+  - Scope: the positive control (Sidon sets in $[M]$) only, with its frozen pool used unchanged, before Layer 1 runs on any other problem.  
+  - H1: the ranking of variants by mean reach at budget $B$ agrees with the ranking at $3B$: ${\tau }_{b}(B,3B)\geq 0.7$, with the lower end of the bootstrap 95% CI at least 0.5. The pair $(B/3,B)$ is reported as a secondary comparison.  
+  - Control: the same runs read at the other budget, paired by construction because all budgets come from one trace.  
+  - Seeds: 5 independent runs per variant, as principle 6 requires.  
+  - Secondary test: for each variant, the seed-averaged gain $\text{reach}(3B) - \text{reach}(B)$ in elements; exact Wilcoxon signed-rank test across variants against zero; report the median gain and the share of variants whose reach changes.  
+  - Decision rule, fixed now: if H1 fails, reach labels are reported at both $B$ and $3B$ and the main analysis uses $3B$. The budget is not tuned again after any Experiment 2 result is seen.  
+- Estimate: about 45 minutes for the functions and checks, plus unattended search time, then about 20 minutes for the analysis.  
+- Checkpoint: the unified verifier and search interface for fixed-budget Layer 1 search is built and its checks pass (planned for the week of Dec 28), and Layer 1 runs on every variant of every problem have not yet started.  
+- Worksheet scheduling: Problem 3 (Variatio) for the functions and checks; the rank-correlation and bootstrap analysis can be set as Problem 2 (statistics), as Variatio Phase 1 work already is. The main sequence comes first; if the edition is full, defer to the next edition. Do not schedule it before the checkpoint. The checkpoint is verified with the repository's test command (`python test.py` or the existing verifier checks).
