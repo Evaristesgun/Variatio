@@ -63,6 +63,16 @@ Two of the moves that PatternMiner's agents made most often (see [Related work](
  
 The pool for a problem starts from its target and contains every replacement of one axis by one step, together with a short list of two-step combinations fixed in advance and applied in a fixed axis order, so that no combination is generated twice. Each variant is written in a canonical form (residues as $0\le r\lt m$, for example) and fingerprinted by its exact answers on small instances. Variants with the same canonical form, or that the verifier can show to be equivalent, such as $\{n^2+1\}$ and $\{n^2\}$ under translation, are merged automatically. Variants that share a fingerprint but not a form, or whose condition never binds on small instances, are resolved by a logged decision before the pool is frozen. Variants that differ only in one numeric parameter (a modulus, an exponent, a bound $g$ or $t$) form a *family*. Each variant comes with the problem's fixed *lift*, the rule that turns an object found in the variant into a candidate for the target: an embedding, a restriction, or a window after an automorphism.
  
+## Variants as Lean propositions
+ 
+Every variant in a pool is also written as a Lean 4 proposition over Mathlib, so that its meaning is fixed by a proof assistant rather than by prose. A target is a parent proposition: conditions on a finite set $A$ of inputs, one slot per axis, and a conclusion about the largest such $A$. For Erdős Problem 773 the conditions are $A\subseteq\{1,\ldots,N\}$ ($D$), the squares of $A$ form a Sidon set ($f$ and $C$), no restriction ($R$) and no symmetry ($S$); the conclusion is that the largest such $A$ has size $N^{1-o(1)}$. A variant replaces the words in some slots and inherits the conclusion of its target. For odd roots, for example, the $R$ slot becomes `∀ x ∈ A, x % 2 = 1` and the other slots stay as they are.
+ 
+The words are defined once, in `lean/Variatio/Grammar.lean`: the domains, the maps, the representation conditions with their violation counts, the restrictions and the symmetries. A printer, `lean_printer.py`, reads a pool file and writes one Lean module per problem. For each entry the module has a `Feasible` predicate with one line per slot, the exact optimum at each size, and the inherited `question`. The printer only chooses words. A new value in the grammar needs one new case in the printer and, if it is a new idea, one new definition in `Grammar.lean`; a value the printer does not know is an error, never a silent guess.
+ 
+Two checks tie the Lean layer to the pool. Every printed module must compile. A check module then evaluates the exact optimum in Lean and compares it with the pool's fingerprints, so a disagreement means that the Python and Lean definitions of some condition differ. Lean enumerates every subset, so these checks run up to size 12 by default. In development the vocabulary covered every value currently implemented for the four additive problems (Sidon sets in $[M]$, Erdős Problem 773, Sidon sets among cubes and $B_3$ sets), the printed modules compiled, and Lean's optima agreed with an independent brute force at 1056 (variant, size) pairs for sizes 1 to 8.
+ 
+Some things are not yet settled in Lean. The conclusion of 773 is written over $\mathbb N$: for every $k\ge1$, eventually $N^{k-1}\le F(N)^k$. This is equivalent to `erdos_773` in [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures), which uses real powers, but the equivalence has not been proved in Lean. Merges by canonical form are claims of the Python pipeline; proving them as Lean theorems is a later step. Costas arrays, cap sets and no-isosceles sets need new vocabulary for permutations, $\mathbb F_3^n$ and the grid. The long-term aim is a grammar whose slots are the conditions of any proposition written in Lean, of which the five axes above are the first instance.
+ 
 ## Two layers of measurement
  
 **Layer 1: search reach.** No model is involved. A fixed search budget is spent inside each variant, the objects it finds are lifted to the target, and the best verified target score is recorded. This layer is cheap, covers every variant of every problem, and already ranks variants by how far they let plain search get.
@@ -170,6 +180,7 @@ At $m=183$ and $m=273$ only the symmetry variant reaches the extremal structure,
  
 - [x] Exact verifier and exact search for Erdős Problem 773
 - [ ] Freeze the grammar and hash the pools; build a common verifier interface for the suite that also returns violation counts
+- [ ] Write every pool as Lean propositions: the printed modules compile, and Lean's optima agree with the pool's fingerprints up to size 12
 - [ ] Layer 1: search reach for every variant of every problem
 - [ ] Experiment 2 on reach labels
 - [ ] Side study: residue-restricted Sidon sets, residues in the squares versus random residue sets of the same size
@@ -246,4 +257,5 @@ For distinct positive integer roots, `verify` scans unordered pairs in sorted or
 - Estimate: about 45 minutes for the functions and checks, plus unattended search time, then about 20 minutes for the analysis.  
 - Checkpoint: the unified verifier and search interface for fixed-budget Layer 1 search is built and its checks pass (planned for the week of Dec 28), and Layer 1 runs on every variant of every problem have not yet started.  
 - Worksheet scheduling: Problem 3 (Variatio) for the functions and checks; the rank-correlation and bootstrap analysis can be set as Problem 2 (statistics), as Variatio Phase 1 work already is. The main sequence comes first; if the edition is full, defer to the next edition. Do not schedule it before the checkpoint. The checkpoint is verified with the repository's test command (`python test.py` or the existing verifier checks).
+ 
  
