@@ -1,0 +1,13 @@
+name = "variatio"
+defaultTargets = ["Variatio"]
+
+# The Mathlib commit Grammar.lean and the generated pools were compiled against.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+# Builds Grammar, every Pool module and every Check module (whose #guard lines run on build).
+[[lean_lib]]
+name = "Variatio"
+globs = ["Variatio.+"]
