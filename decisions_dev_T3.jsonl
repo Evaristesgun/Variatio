@@ -1,0 +1,14 @@
+{"by":null,"date":null,"decision":null,"id":"T3-002","note":null,"reason":["never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-006","note":null,"reason":["never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-009","note":null,"reason":["fingerprint_equals:T3-000"]}
+{"by":null,"date":null,"decision":null,"id":"T3-010","note":null,"reason":["fingerprint_equals:T3-006","never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-013","note":null,"reason":["fingerprint_equals:T3-006","never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-015","note":null,"reason":["fingerprint_equals:T3-006","never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-016","note":null,"reason":["never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-019","note":null,"reason":["never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-020","note":null,"reason":["never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-021","note":null,"reason":["fingerprint_equals:T3-016","never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-022","note":null,"reason":["never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-035","note":null,"reason":["fingerprint_equals:T3-032"]}
+{"by":null,"date":null,"decision":null,"id":"T3-038","note":null,"reason":["fingerprint_equals:T3-016","never_binds"]}
+{"by":null,"date":null,"decision":null,"id":"T3-039","note":null,"reason":["never_binds"]}
