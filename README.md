@@ -2,7 +2,11 @@
  
 **Which variants of a hard problem are worth exploring, and can a model learn to tell?**
  
-Many open problems in mathematics have very little to learn from: a few papers, a short table of small cases, and no worked examples. Mathematicians and AI agents respond in the same way. They change the problem, solve the easier version, and carry what they learned back to the original. Variatio measures which of those changes pay off, and trains a model that predicts it.
+Many open problems in mathematics have very little to learn from: a few papers, a short table of small cases, and no worked examples. A mathematician might change one condition, solve the simpler problem and carry a construction back to the original. Variatio asks how much that move helps under a fixed search budget and whether a model can predict which move to try.
+
+**Current status · 11 December 2026.** The [development library](#development-library) covers four of the seven planned problems. Python generates the pools and Lean 4 type-checks 132 formal statements. The two implementations agree on all 318 finite checks at sizes 10–12. The pools are open for [review](REVIEW.md). The next experiment will measure how well constructions found in a variant score on its original problem.
+
+[Reproduce the results](#reproduce-the-development-pools) · [Lean examples](lean/Variatio/T2Examples.lean) · [Preliminary measurements](#preliminary-measurements) · [Milestones](#milestones)
  
 The project is built in three stages. The first needs no neural network.
  
@@ -12,7 +16,41 @@ The project is built in three stages. The first needs no neural network.
  
 Variatio’s long-term goal is to help mathematicians and AI systems choose which simpler problems to study and carry what they learn back to the original problem. The first version tests this idea across extremal construction problems, where every candidate can be checked exactly. Erdős Problem 773 is its target case study. A later version will ask whether the same approach transfers to other kinds of mathematical work, such as finding counterexamples or proving statements under modified assumptions.
  
-**Status.** The [verifier and exact search](verifier.py) for Erdős Problem 773 are implemented. Preliminary measurements on the positive control are [reported below](#preliminary-measurements). The next milestone is freezing the variant grammar and building a common verifier interface for the whole suite. The current goal is the first report, which needs only these and plain search.
+## Development library
+
+Each problem has 40 entries. The generator starts with the target, tries 30 single changes and adds nine preselected pairs of changes. Seven of the single changes require a cyclic domain and are skipped. The table links to the data and the corresponding Lean declarations.
+
+| Target | Original | Kept | Pending | Merged | Skipped | Lean statements |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [T1 · Sidon sets in an interval](pool_dev_T1.jsonl) | 1 | 20 | 3 | 9 | 7 | [33](lean/Variatio/Pool/T1.lean) |
+| [T2 · Sidon sets among squares, Erdős 773](pool_dev_T2.jsonl) | 1 | 20 | 8 | 4 | 7 | [33](lean/Variatio/Pool/T2.lean) |
+| [T3 · Sidon sets among cubes](pool_dev_T3.jsonl) | 1 | 14 | 14 | 4 | 7 | [33](lean/Variatio/Pool/T3.lean) |
+| [T4 · $B_3$ sets in an interval](pool_dev_T4.jsonl) | 1 | 21 | 2 | 9 | 7 | [33](lean/Variatio/Pool/T4.lean) |
+| **Total** | **4** | **75** | **27** | **26** | **28** | **132** |
+
+**A worked example.** [T2-016](lean/Variatio/Pool/T2.lean#L405) restricts the roots in Erdős 773 to odd integers. At size 12, [Lean and Python agree](lean/Variatio/Check/T2.lean) that the largest odd-root set has five elements and the unrestricted optimum is nine. The theorem `oddRoots_embed` proves that every feasible odd-root set works in the original problem at every size. This gives a way to transfer a construction. Layer 1 will test whether searching under that restriction helps within a fixed budget.
+
+**How to review a pool.** The [review sheet](REVIEW.md) lists the 26 merges and the questions behind the 27 pending entries. T1-022 (primes) and T1-002 (nonzero quadratic residues modulo 5) illustrate why a fingerprint match needs review. Their optima agree at sizes 10–16. At size 3 the first permits both 2 and 3, while the second permits only 1. Their optima are therefore 2 and 1. Record the decision, reviewer, date and reason in the corresponding [decision log](decisions_dev_T1.jsonl). The exporter preserves completed reviews. Applying those decisions and freezing the experimental pools is a separate step.
+
+### Reproduce the development pools
+
+Run these commands from the repository root with Python 3.11. The pool tests rebuild all four targets twice, compare file bytes and check that removing fourth powers changes both the specification hash and the T1 pool hash.
+
+```bash
+python3.11 -m unittest -v test_pool
+python3.11 export_pools.py
+```
+
+For each target, the exporter writes a pool, ten blind selections in one file and a decision log. For instance, T2 produces [the pool](pool_dev_T2.jsonl), [the blind selections](blind_dev_T2.jsonl) and [the review log](decisions_dev_T2.jsonl). The command prints the SHA-256 hashes of the specification and the pool and blind files.
+
+To regenerate and check the Lean modules, install Elan and follow the [Lean setup](LEAN.md). The first command downloads the Mathlib build cache.
+
+```bash
+(cd lean && lake exe cache get)
+python3.11 export_lean.py --build
+```
+
+The [standalone verifier](#run-the-verifier) for Erdős 773 also requires NumPy.
  
 ## Why one problem is not enough
  
@@ -27,7 +65,7 @@ These rules hold for every problem and every run.
 1. **Knowledge cutoff, not historical text.** The solver is a small decoder-only Transformer trained from scratch, so its knowledge is exactly its corpus. The cutoff comes from training from scratch, not from who wrote the code: the first runs use nanoGPT, and Textor Minor replaces it after passing the equivalence test described under Milestones. A corpus contains only objects that the verifier has checked (constructions, rejected sets with their exact collisions, computed values), written as token sequences. It never contains algebraic constructions taken from the literature, certificates of upper bounds, or test instances. An object that search finds inside a variant is allowed even when it coincides with a known construction.
 2. **Known answers score; they never train.** Where the best answer is known, it is used to score submissions and, after the runs, to label which variants lay on the path to it. It is never placed in a solver's corpus. Labels learned on one problem are always tested on another.
 3. **Variants come from rules.** Python enumerates candidate descriptors deterministically from the grammar below and a short problem specification. Lean 4 checks the corresponding statements against the shared definitions. Together they generate the variant library. The specification and the pool file are hashed and timestamped before any result is seen, and a regression test checks that the same specification and the same commit regenerate the same pool.
-4. **Designer leakage is audited.** The author of the grammar has read the literature, so leakage can be controlled but not removed. The value tables for each axis are written for one problem and applied mechanically to the rest. Ten blind pools are sampled uniformly from the same grammar, and the share of "on-path" variants in the real pool is compared with them.
+4. **Designer leakage is audited.** The author of the grammar has read the literature, so leakage can be controlled but not removed. The same axis tables apply to all four development pools. To audit the choice of two-step edits, the exporter enumerates 205 applicable pairs of changes per target. For each of ten seeds it ranks those candidates by SHA-256 and takes the first nine. The audit will compare the share of "on-path" variants in the chosen pool with those in the blind pools.
 5. **Training and test sizes overlap.** Small Transformers extrapolate poorly to longer sequences, so every test range shares sizes with its training range. Generalization is tested on unseen instances of comparable size before anything larger.
 6. **The unit of replication is a corpus.** Exploration is random, so one strategy produces different corpora with different seeds. Each strategy builds at least five independent corpora, and analyses treat the corpus, not the test instance, as the unit.
 7. **Language models stay in their assigned roles.** A language model appears only where the protocol names it: as a reference strategy that selects variants, or in the harness, where it carries out fixed steps and makes no choice that affects a score. Model versions are pinned, every call is logged with its prompt, output and token count, and a reproduction replays the logged outputs. A language model may compare results with the literature after the runs, but nothing it writes enters a corpus, a pool or a label.
@@ -49,7 +87,7 @@ The two groups form a control of their own. If variant values transfer between p
  
 ## The variant grammar
  
-A variant is a tuple $(D, f, C, R, S)$ that changes one or more parts of the target problem.
+A variant is a tuple $(D, f, C, R, S)$ that changes one or more parts of the target problem. The table describes the planned grammar for the full suite. [generator.py](generator.py) lists the values currently implemented for T1–T4.
  
 | Axis | Values |
 | --- | --- |
@@ -61,7 +99,11 @@ A variant is a tuple $(D, f, C, R, S)$ that changes one or more parts of the tar
  
 Two of the moves that PatternMiner's agents made most often (see [Related work](#related-work)) are built into the axes: restriction to a smaller class of objects ($D$, $R$, $S$), and question shifting in its threshold form, where "no violation" becomes "at most $t$ violations" ($C$). Its comparison form, which asks how the optima of two restricted versions compare, is left out of the first pools until a reach label is defined for it.
  
-The pool for a problem starts from its target and contains every replacement of one axis by one step, together with a short list of two-step combinations fixed in advance and applied in a fixed axis order, so that no combination is generated twice. Each variant is written in a canonical form (residues as $0\le r\lt m$, for example) and fingerprinted by its exact answers on small instances. The Python development pool records merges proposed by canonicalization and flags matching fingerprints for review. The formal analysis cites the Lean rule that justifies a merge, along with its hypotheses and the relation it preserves. A merge awaiting such a justification keeps that status in the analysis. Matching fingerprints and conditions that never bind on the tested sizes are recorded with the sizes examined and reviewed before the pool is frozen. Variants that differ only in one numeric parameter (a modulus, an exponent, a bound $g$ or $t$) form a *family*. Each variant comes with the problem's fixed *lift*, the rule that turns an object found in the variant into a candidate for the target: an embedding, a restriction, or a window after an automorphism.
+[Python](pool.py) assigns each applicable edit a canonical form. It merges identical forms and records a separate `rescaled` merge when only the size window differs. An entry in the latter group can have a different optimum at the same input size. The formal analysis will link each merge rule to a Lean theorem stating its hypotheses and the relation it preserves.
+
+The four targets and the 102 kept or pending variants have [fingerprints](fingerprint.py) of exact optima at sizes 10–16. A null value marks a size where the required symmetry is undefined. The review flags matching fingerprints, conditions that never bind, and cases where all sizes are empty or undefined. Among kept and pending entries, a *family* is a connected component under edits that change exactly one numerical parameter while preserving the descriptor's structure.
+
+A *lift* turns a construction found in a variant into a candidate for its target. Of the 75 kept entries, 17 are labeled `embedding`, 25 `window`, 16 `repair` and 4 `window+repair`. The remaining 13 change the normalized map and have no specified lift. Each variant needs an executable lift and a target check before it can receive a reach score.
  
 ## Variants as Lean propositions
  
@@ -69,15 +111,17 @@ Lean 4 with Mathlib defines the mathematical meaning of each parent proposition 
  
 The words are defined once, in `lean/Variatio/Grammar.lean`: the domains, the maps, the representation conditions with their violation counts, the restrictions and the symmetries. A printer, `lean_printer.py`, reads a pool file and writes one Lean module per problem. For each entry the module has a `Feasible` predicate with one line per slot, the exact optimum at each size, and the inherited `question`. Each generated declaration retains the pool entry’s ID so that search results and proofs can be traced to the same statement. The printer selects and instantiates the shared Lean definitions. A new value in the grammar needs one new case in the printer and, if it is a new idea, one new definition in `Grammar.lean`; a value the printer does not know is an error, never a silent guess.
  
-Two checks tie the Lean layer to the pool. Every printed module must compile. A check module then evaluates the exact optimum in Lean and compares it with the pool's fingerprints, so a disagreement means that the Python and Lean definitions of some condition differ. Lean enumerates every subset, so these checks run up to size 12 by default. In development the vocabulary covered every value currently implemented for the four additive problems (Sidon sets in $[M]$, Erdős Problem 773, Sidon sets among cubes and $B_3$ sets), the printed modules compiled, and Lean's optima agreed with an independent brute force at 1056 (variant, size) pairs for sizes 1 to 8.
+Each applicable entry has a `question : Prop`, including entries merged by Python. This declares the growth question for that entry. The [check modules](lean/Variatio/Check) independently enumerate subsets and compare Lean's `optimum` with Python at sizes 10, 11 and 12. All $106 \times 3 = 318$ comparisons passed, including checks of undefined sizes. An earlier development test compared Lean with an independent brute-force implementation on 1,056 entry–size pairs at sizes 1–8.
  
-Analysis of the library starts from those Lean declarations. For a restriction, state the direction in which feasibility implies feasibility. For a proposed equivalence, state whether it preserves feasible objects, the optimum at each size, or only the final conjecture. The first planned example compares the square map with its translate by one on the same interval of roots. Every pair sum increases by two, so the same root sets are feasible and both optima agree at every size. A checked statement can enter the library as an open question. General claims are reported as proved when supported by a Lean proof. Python search results, finite fingerprint checks and reach or transfer measurements are reported as evidence for the named variants at the sizes or budgets tested.
+[T2Examples.lean](lean/Variatio/T2Examples.lean) contains two checked theorems. Besides the odd-root embedding, `roots12_certificate` proves that the nine roots found by Python at size 12 form a feasible set of cardinality nine. The certificate gives a lower bound. The separate finite enumeration checks optimality at that size.
+
+The next proof concerns the merge of T2-007 into T2-000. Replacing $x^2$ with $x^2+1$ adds two to every pair sum. The goal is to prove in Lean that the same root sets are feasible in both problems and hence their optima agree at every size.
  
-Some things are not yet settled in Lean. The conclusion of 773 is written over $\mathbb N$: for every $k\ge1$, eventually $N^{k-1}\le F(N)^k$. This is equivalent to `erdos_773` in [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures), which uses real powers, but the equivalence has not been proved in Lean. The current P3 pipeline records canonical merges in Python. The Lean proofs for these rules are planned work. Costas arrays, cap sets and no-isosceles sets need new vocabulary for permutations, $\mathbb F_3^n$ and the grid. The long-term aim is a grammar whose slots are the conditions of any proposition written in Lean, of which the five axes above are the first instance.
+Some things are not yet settled in Lean. The conclusion of 773 is written over $\mathbb N$: for every $k\ge1$, eventually $N^{k-1}\le F(N)^k$. This is equivalent to `erdos_773` in [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures), which uses real powers, but the equivalence has not been proved in Lean. Python records the canonical merges. Proving the merge rules in Lean remains part of Stage 1. Costas arrays, cap sets and no-isosceles sets need new vocabulary for permutations, $\mathbb F_3^n$ and the grid. The long-term aim is a grammar whose slots are the conditions of any proposition written in Lean, of which the five axes above are the first instance.
  
 ## Two layers of measurement
  
-**Layer 1: search reach.** No model is involved. A fixed search budget is spent inside each variant, the objects it finds are lifted to the target, and the best verified target score is recorded. This layer is cheap, covers every variant of every problem, and already ranks variants by how far they let plain search get.
+**Layer 1. Search reach.** Search inside each variant for a fixed number of verifier calls, lift the constructions to the target and record the best verified target score. A fingerprint measures the optimum inside a variant. Reach measures what the search delivers on the target. The [preliminary measurements](#preliminary-measurements) motivate a budget check on T1 before the full experiment.
  
 **Layer 2: model transfer.** A small Transformer is trained from scratch on a corpus and samples candidates for held-out target instances, chosen beyond the reach of the corpus itself. Models stay small (about 1–5M parameters), because every strategy, seed and problem needs its own training run. Scores are reported with and without a fixed repair step that deletes elements involved in collisions, so that repair cannot take credit for the model.
  
@@ -109,7 +153,7 @@ The baselines in every comparison are an empty corpus, a placebo corpus of the s
  
 For each pair of problems, the values of variants with the same grammar description are correlated. The question is whether these correlations are higher within a construction family than across families. A positive answer is the reason a screener can work at all.
  
-The first report runs this experiment on reach labels from Layer 1; transfer labels from Layer 2 are added later. Which variants of two different problems count as the same is decided from the grammar description alone and fixed together with the pools. In the current suite only the three finite-field problems share a construction family, so the within-family comparison rests on three pairs of problems. Until a second family with at least three problems is added, Experiment 2 is reported as exploratory.
+The first report will use Layer 1 reach labels. Layer 2 will add transfer labels later. The development pools match variants by `edit_key`, the ordered list of changed axes and their new values. The matching rule will be fixed with the pools. In the current suite only the three finite-field problems share a construction family, so the within-family comparison rests on three pairs of problems. Until a second family with at least three problems is added, Experiment 2 is reported as exploratory.
  
 ## The Variatio model
  
@@ -121,7 +165,7 @@ The screener reads a problem and a candidate variant as a short sequence of gram
 - **Closed-loop test.** On the held-out problem, a corpus is built from the screener's top $k$ variants and compared with random and easiest-first corpora under the same budget. This is the test that matters.
 - **What counts as usable.** The screener has to beat random selection in the closed-loop test. If the Transformer does not beat the linear baseline, the linear model is reported as the usable Variatio model.
  
-The training set is small (roughly six problems times thirty variants), which is why the grammar is shared across problems and the model is kept small. Once validated, the screener ranks the variants of Erdős Problem 773, a corpus is built from its choices, and the result is reported. No progress on 773 itself is claimed.
+With seven problems and roughly thirty variants per problem, the planning estimate is about 180 labeled examples per training fold. The actual count will depend on review, available lifts and measured labels. Once validated, the screener ranks the variants of Erdős Problem 773, a corpus is built from its choices, and the result is reported. No progress on 773 itself is claimed.
  
 ## The target: Erdős Problem 773
  
@@ -181,9 +225,15 @@ At $m=183$ and $m=273$ only the symmetry variant reaches the extremal structure,
 **Stage 1: first report (no model)**
  
 - [x] Exact verifier and exact search for Erdős Problem 773
-- [ ] Freeze the grammar and hash the pools; build a common verifier interface for the suite that also returns violation counts
-- [ ] After P3 Parts A–E pass review, connect the Python development pools to Lean 4. Regenerate the same declarations from the same inputs, build the generated modules, and compare Lean optima with the available pool fingerprints through size 12.
-- [ ] Start the Lean analysis of the library by proving that square translation preserves feasibility and the optimum at every size. Link the proof to the corresponding pool entries.
+- [x] Generate the T1–T4 development pools, blind selections and review logs. Verify reproducible builds and SHA-256 hashes.
+- [x] Generate Lean declarations from the development pools and check all available fingerprints through size 12.
+- [x] Prove the T2 odd-root embedding and verify a nine-root construction at size 12.
+- [ ] Review the pending entries and the proposed merges. Record the rationale for each decision.
+- [ ] Build a common verifier returning violation counts. Test singleton inputs, integer types and large square sums.
+- [ ] Implement fixed-budget search, construction lifts and target verification. Start with the T1 positive control and its embedding variants.
+- [ ] Prove the square-translation rule for T2-007 and T2-000 in Lean and link it to the merge.
+- [ ] Extend the grammar, verifier and Lean definitions to Costas arrays, cap sets and no-isosceles subsets of the grid.
+- [ ] Apply review decisions, freeze the grammar and pools, and record their hashes. Check T1 ranking stability across budgets before the full runs.
 - [ ] Layer 1: search reach for every variant of every problem
 - [ ] Experiment 2 on reach labels
 - [ ] Side study: residue-restricted Sidon sets, residues in the squares versus random residue sets of the same size
@@ -229,7 +279,7 @@ print(size, roots)  # 7 [1, 2, 3, 4, 5, 6, 8]
 assert verify(roots) is None
 ```
  
-For distinct positive integer roots, `verify` scans unordered pairs in sorted order, including self-pairs. It returns the first two pairs with the same sum, or `None` if all sums are distinct. The example finds `((1, 7), (5, 5))` at 50 and `((1, 8), (4, 7))` at 65.
+For two or more distinct positive integer roots, `verify` scans unordered pairs in sorted order, including self-pairs. It returns the first two pairs with the same sum, or `None` if all sums are distinct. The example finds `((1, 7), (5, 5))` at 50 and `((1, 8), (4, 7))` at 65. The current implementation rejects a singleton and uses NumPy arithmetic for the sums, which can overflow for large roots. These edge cases are on the verifier checklist.
  
 `largest_sidon(N)` returns the optimum size and one set of roots attaining it. It tries including and excluding each root in increasing order, stores the square sums for the current branch, and prunes a branch when the remaining roots cannot improve the best size. Its results agree with a brute-force check for $N\le 15$.
  
