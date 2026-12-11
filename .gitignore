@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Lean and Lake
+/lean/.lake/
+
+# macOS
+.DS_Store
