@@ -1,29 +1,50 @@
-# - `verify(roots)`: `roots` is an iterable of distinct positive integers. Return `None` if their squares are Sidon. Otherwise return `((a, b), (c, d))` with $a < b$, $c < d$ and $a^2 + b^2 = c^2 + d^2$. Scan pairs in this order: sort the roots, then for each $a$ take each $b > a$ in sorted order. At the first repeated sum, return the earlier pair and then the current pair. Raise `ValueError` on a duplicate or non-positive root.
+# - `verify(roots)`: return the first repeated square sum's two pairs, including self-pairs, or None.
 # - `collision_type(p, q)`: return `"self-pair"` or `"four distinct"`.
 # - `largest_sidon(N)`: return `(F(N), roots)`, where `roots` is one optimal subset of $\{1, \dots, N\}$.
 
 
-import numpy as np
 import time
+from itertools import combinations_with_replacement
+
+import numpy as np
+
+
+def _validated_roots(roots):
+    """Consume the input once and return sorted, distinct positive Python ints."""
+    if isinstance(roots, np.ndarray) and roots.ndim != 1:
+        raise ValueError("Expected a one-dimensional array")
+    try:
+        values = iter(roots)
+    except TypeError as exc:
+        raise ValueError("Expected an iterable of roots") from exc
+
+    seen = set()
+    for value in values:
+        # Array coercion can turn True into 1 or round mixed integers to floats.
+        # Check the dtype kind because np.timedelta64 is also an np.integer.
+        if isinstance(value, np.integer):
+            if value.dtype.kind not in "iu":
+                raise ValueError("Expected an integer root")
+        elif isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("Expected an integer root")
+
+        root = int(value)  # Use arbitrary precision before comparing or squaring.
+        if root <= 0 or root in seen:
+            raise ValueError("Roots must be positive and distinct")
+        seen.add(root)
+    return sorted(seen)
+
 
 def verify(roots):
-    roots = np.asarray(list(roots))
-    l = roots.size
-    if l == 0: # non-empty
-        return None
-    elif l < 2: 
-        raise ValueError("Too few elements")
-    if l != np.unique(roots).size or np.any(roots <= 0):
-        raise ValueError("No duplicate or non-positive root")
-    r = np.sort(roots)
-    d = {}
-    for i in range(l):
-        for j in range(i, l):
-            n = r[i]**2 + r[j]**2
-            if n in d:
-                return (d[n], (r[i], r[j]))
-            else:
-                d[n] = (r[i], r[j])
+    """Scan pairs a <= b lexicographically and return the first collision."""
+    first_pair = {}
+    for a, b in combinations_with_replacement(_validated_roots(roots), 2):
+        total = a * a + b * b
+        if total in first_pair:
+            return first_pair[total], (a, b)
+        first_pair[total] = (a, b)
+    return None
+
 
 def collision_type(p, q):
     if p[0] == p[1] or q[0] == q[1]:
@@ -74,36 +95,19 @@ def largest_sidon(N):
 
 
 def greedy(roots):
-    roots = np.asarray(list(roots))
-
-    if roots.ndim != 1:
-        raise ValueError("1-Dimension only")
-    elif roots.size == 0:
-        return []
-    elif not np.issubdtype(roots.dtype, np.integer):
-        raise ValueError("Integer only")
-    elif np.any(roots <= 0):
-        raise ValueError("Natural Numbers only")
-    elif np.unique(roots).size != roots.size:
-        raise ValueError("No repetition")
-    elif roots.size == 1:
-        return roots.tolist()
-    else:
-        r = np.sort(roots).tolist()
-        
-    S = []
-    D = set()
-    for i in range(len(r)):
-        notin = True
-        for j in S:
-            if r[i]**2 + j**2 in D:
-                notin = False
-                break
-        if notin:
-            S.append(r[i])
-            for j in S:
-                D.add(r[i]**2 + j**2)
-    return S
+    """Keep each root in increasing order if all square sums stay distinct."""
+    chosen = []
+    squares = []
+    sums = set()
+    for root in _validated_roots(roots):
+        square = root * root
+        if any(square + other in sums for other in squares):
+            continue
+        # The new sums are distinct and the self-pair exceeds every old sum.
+        chosen.append(root)
+        squares.append(square)
+        sums.update(square + other for other in squares)
+    return chosen
 
 
 def sidon_neighbors(maps, ranges):
