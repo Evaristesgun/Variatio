@@ -20,20 +20,77 @@ The first version focuses on extremal construction problems, where every candida
  
 Choose roots from $1,\cdots,N$ and square them. The resulting set is *Sidon* if every unordered pair of its elements has a different sum, an element being allowed to pair with itself. If $F(N)$ is the largest possible size of such a set, Erdős Problem 773 asks whether
  
-$$
+$$ 
 F(N)=N^{1-o(1)}.
 $$
  
-Alon and Erdős obtained $N^{2/3-o(1)}$ from a random subset, and Lefmann and Thiele improved this to $\gg N^{2/3}$. The best upper bound, $N\exp(-c\log N/\log\log N)$, is due to Croot, Mao, Pohoata, Sheffer and Yip ([arXiv:2606.17487](https://arxiv.org/abs/2606.17487), 2026). The problem is open and cannot be settled by a finite computation. [Erdős Problem 773](https://www.erdosproblems.com/773) · [OEIS A390813](https://oeis.org/A390813)
- 
-The newest advance is an upper bound, and a construction can never establish an upper bound, so it cannot be "rediscovered" from a corpus of verified sets. Its mechanism enters the experiment through finite shadows that can be checked exactly, all generated as ordinary variants.
- 
-- **A collision certificate.** Let $A$ be a Sidon set in $[M]$ that meets $m_d$ residue classes modulo $d$. Counting ordered pairs $a\ne b$ with $d\mid a-b$ in two ways gives
-  $$
-  \frac{|A|^2}{m_d}-|A|\le 2\left\lfloor\frac{M-1}{d}\right\rfloor ,
-  $$
-  since Cauchy–Schwarz bounds the count from below and each nonzero difference occurs at most once. Squares meet few classes modulo small moduli, which makes this a computable upper bound for each $N$.
-- **Residue-restricted Sidon sets.** The largest Sidon subset of the integers in $[M]$ whose residues modulo each $p$ in a fixed list lie in the squares, compared with the same family when the allowed residues are a random set of the same size. The general theorem in the 2026 paper assumes only a bound on how many residue classes the set meets, so a systematic gap between the two families would itself be a finding. This comparison needs no model and is the side study in the first report.
+Tyler Holland directed the proof of the **RootClaim**. His account credits OpenAI Codex and other AI agents with developing the proof and formalization. The manuscript is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending
+
+From the arguments of **RootClaim**, there are insightful extended conjectures. 
+
+Write $[N]=\lbrace 1,\dots,N\rbrace$. For a set of roots $A\subseteq[N]$, let $m=|A|$ and, for each integer $s$, put
+
+$$
+R_A(s)=|\lbrace (x,y)\in A^2:x\leqslant y,\ x^2+y^2=s\rbrace|,\quad r_A(s)=|\lbrace (x,y)\in A^2:x\lt y,\ x^2+y^2=s\rbrace|.
+$$
+
+For a fixed integer $g\geqslant 1$, let $F_g(N)$ be the largest $|A|$ with $A\subseteq[N]$ and $R_A(s)\leqslant g$ for every $s$. Write $F=F_1$.
+
+### New conjectures
+
+In this section, we offer some inspiring conjectures regarding the growth of maximum Sidon sets and some normal cases.
+
+Starting with new definitions, different unordered pairs representing one sum cannot share a root. Count each choice of $g+1$ off-diagonal pairs with that sum once, even if other pairs represent it as well.
+
+> **Definition.**
+>
+> $$
+> T_g(A)=\sum_{s\in\mathbb{Z}}\binom{r_A(s)}{g+1},\qquad \mathrm{Coll}^{\ast}(A)=8T_1(A).
+> $$
+
+Here $\mathrm{Coll}^{\ast}(A)$ counts ordered solutions of $x^2+y^2=u^2+v^2$ with four distinct roots. Each choice of two pairs gives two orders of the pairs and two orders within each pair. We give the definition of the least collision number.
+
+> **Definition.** For integers $0\leqslant m\leqslant N$, put
+>
+> $$
+> M_g(N,m):=\min_{A\subseteq[N],\ |A|=m}T_g(A)
+> $$
+
+All conjectures below concern sufficiently large $N$ for each fixed choice of the parameters. No priority claim is intended. [Croot](https://www.erdosproblems.com/forum/thread/773#post-5603) discussed the exponent in C1 and [Bloom](https://www.erdosproblems.com/forum/thread/773#post-5615) raised a caveat. For a related counting target allowing three-root collisions and a subtractive error, see [Holland, Section 7](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy). For C3 see [Nathanson](https://arxiv.org/abs/2101.01034) and [Croot et al., Theorem 1.11](https://arxiv.org/abs/2606.17487v2).
+
+> **Conjecture C1** (Precise exponent). $F(N)=N^{2/3+o(1)}$. Equivalently, for every $\varepsilon>0$, every $A\subseteq[N]$ with $m\geqslant N^{2/3+\varepsilon}$ satisfies $\mathrm{Coll}^{\ast}(A)>0$.
+
+> **Conjecture C2** (Lower bound of collision). $\forall\varepsilon>0, \exists c_\varepsilon>0$ such that
+>
+> $$
+> m\geqslant N^{2/3+\varepsilon}\Longrightarrow\mathrm{Coll}^{\ast}(A)\geqslant c_\varepsilon\frac{m^4}{N^2}.
+> $$
+
+> **Conjecture C3** (Quadratic form of C1). For fixed positive integers $a,b$, if $f:(x,y)\mapsto ax^2+by^2$ is injective on $A^2$ for $a\neq b$, or $\lbrace (x,y)\in A^2:x\leqslant y\rbrace$ for $a=b$, then for every $\varepsilon>0$,
+>
+> $$
+> m\ll_{a,b,\varepsilon}N^{2/3+\varepsilon}.
+> $$
+
+For the lower bound underlying C5 see [Bosio–Riblet–Tarr, Theorem 1.1](https://arxiv.org/abs/2607.02728v2). For each fixed integer $g\geqslant 1$, put
+
+$$
+\alpha_g:=\frac{2g}{2g+1},\quad b_g:=\frac{2^g-2}{2g+1}.
+$$
+
+For $g\in\lbrace 1,2\rbrace$, write $\mathrm{C4}(g)$ and $\mathrm{C5}(g)$ for the corresponding instances of the following conjectures.
+
+> **Conjecture C4** (Collision counts for $g=1,2$). For each $g\in\lbrace 1,2\rbrace$ and every $\varepsilon>0$, uniformly for $N^{\alpha_g+\varepsilon}\leqslant m\leqslant N$,
+>
+> $$
+> M_g(N,m)\asymp_{g,\varepsilon}\frac{m^{2g+2}}{N^{2g}}(\log N)^{2^g-1}.
+> $$
+
+> **Conjecture C5** (Extremal sizes for $g=1,2$). For each $g\in\lbrace 1,2\rbrace$, $F_g(N)\asymp_g N^{\alpha_g}(\log N)^{-b_g}$. Explicitly,
+>
+> $$
+> F(N)\asymp N^{2/3},\quad F_2(N)\asymp N^{4/5}(\log N)^{-2/5}.
+> $$
  
 Consider a variant that checks only pairs of *distinct* roots. The roots $\{1,5,7\}$ pass that test, and restoring the original condition exposes a collision at 50,
  
