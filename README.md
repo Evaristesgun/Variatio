@@ -45,6 +45,8 @@ The [generator](generator.py) records 40 rows per target. Each pool contains the
 | [T4 · $B_3$ sets in an interval](pool_dev_T4.jsonl) | 1 | 21 | 2 | 9 | 7 | [33](lean/Variatio/Pool/T4.lean) |
 | **Total** | **4** | **75** | **27** | **26** | **28** | **132** |
 
+In order to synthesize conjecture C3, the new target problem involving quadratic form will be developed as T5 · Sidon sets in quadratic forms.
+
 **How to read the counts.** Of 160 rows, 28 are inapplicable. Lean declares a question for each of the other 132, including the four originals and 26 proposed merges. The 75 kept and 27 pending variants, together with the four originals, give 106 [fingerprints](fingerprint.py). Each fingerprint records the exact optimum at sizes 10–16, with a marker for undefined sizes. The variant selector will learn from measured [search reach or model transfer](#two-layers-of-measurement) for each problem–variant pair.
 
 ### Two optimal solutions with different target scores
