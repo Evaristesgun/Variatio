@@ -16,6 +16,23 @@ The main case study was [Erdős Problem 773](#the-target-erdős-problem-773), on
 
 The first version focuses on extremal construction problems, where every candidate can be checked exactly. The longer-term goal is to help mathematicians choose which related problems to study, including when seeking counterexamples or proving a statement under modified assumptions.
 
+## The problem suite
+ 
+| Problem | Object checked by the verifier | Known answer or best construction | Algebraic family |
+| --- | --- | --- | --- |
+| Sidon sets in $[M]$ (positive control) | sets with distinct pairwise differences | Singer and Bose constructions, size about $\sqrt M$; Erdős–Turán upper bound $\sqrt M+O(M^{1/4})$ | cyclic difference sets, finite fields |
+| Costas arrays | permutations with distinct displacement vectors | Welch and Lempel–Golomb constructions | finite fields |
+| $B_3$ sets in $[M]$ | sets with distinct sums of three elements | Bose–Chowla construction | finite fields |
+| Cap sets in $\mathbb F_3^n$ | sets with no three points on a line | best-known constructions for small $n$ (FunSearch and later work) | other |
+| No-isosceles subsets of $[n]^2$ | point sets with no isosceles triangle | exact optima for small $n$, best-known values from PatternBoost and AlphaEvolve | other |
+| Sidon sets among cubes | sets of cubes with distinct pairwise sums | exact values for small $N$ by search | other |
+| Erdős Problem 773 | sets of squares with distinct pairwise sums | Tyler Holland and Epoch results | other |
+| Conjecture C1 | TBD | [Croot](https://www.erdosproblems.com/forum/thread/773#post-5603) hypothesized the same exponent in April 2026 | open |
+| Conjecture C2 | TBD | [Holland](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) has developed similar result with different conditions | open |
+| Conjecture C3 | TBD | Some weak upper bound developed by [Croot et al.](https://arxiv.org/pdf/2606.17487#page=7) | open |
+
+The suite lets Experiment 2 compare pairs of problems that share a construction family with pairs from different families. Stronger agreement within a family would suggest that the usefulness of an edit depends on shared mathematical structure.
+
 ## Development library
 
 The [generator](generator.py) records 40 rows per target. Each pool contains the original problem, 30 single edits and nine chosen pairs of edits. Seven single edits require a cyclic domain and are skipped. Follow a target name to see its JSONL records or a number in the last column to see the corresponding Lean definitions.
@@ -139,24 +156,6 @@ These rules hold for every problem and every run.
 6. **The unit of replication is a corpus.** Exploration is random, so one strategy produces different corpora with different seeds. Each strategy builds at least five independent corpora, and analyses treat the corpus, not the test instance, as the unit.
 7. **Language models stay in their assigned roles.** A language model appears only where the protocol names it: as a reference strategy that selects variants, or in the harness, where it carries out fixed steps and makes no choice that affects a score. Model versions are pinned, every call is logged with its prompt, output and token count, and a reproduction replays the logged outputs. A language model may compare results with the literature after the runs, but nothing it writes enters a corpus, a pool or a label.
 8. **Nobody steers a measured run.** An intervention that cannot be avoided, such as a restart after a crash, is logged with its time, content and reason, and the affected run is rerun or voided by a rule fixed in advance.
- 
-## The problem suite
- 
-| Problem | Object checked by the verifier | Known answer or best construction | Algebraic family |
-| --- | --- | --- | --- |
-| Sidon sets in $[M]$ (positive control) | sets with distinct pairwise differences | Singer and Bose constructions, size about $\sqrt M$; Erdős–Turán upper bound $\sqrt M+O(M^{1/4})$ | cyclic difference sets, finite fields |
-| Costas arrays | permutations with distinct displacement vectors | Welch and Lempel–Golomb constructions | finite fields |
-| $B_3$ sets in $[M]$ | sets with distinct sums of three elements | Bose–Chowla construction | finite fields |
-| Cap sets in $\mathbb F_3^n$ | sets with no three points on a line | best-known constructions for small $n$ (FunSearch and later work) | other |
-| No-isosceles subsets of $[n]^2$ | point sets with no isosceles triangle | exact optima for small $n$, best-known values from PatternBoost and AlphaEvolve | other |
-| Sidon sets among cubes | sets of cubes with distinct pairwise sums | exact values for small $N$ by search | other |
-| Erdős Problem 773 | sets of squares with distinct pairwise sums | Tyler Holland and Epoch results | other |
-| Conjecture C1 | TBD | [Croot](https://www.erdosproblems.com/forum/thread/773#post-5603) hypothesized the same exponent in April 2026 | open |
-| Conjecture C2 | TBD | [Holland](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) has developed similar result with different conditions | open |
-| Conjecture C3 | TBD | Some weak upper bound developed by [Croot et al.](https://arxiv.org/pdf/2606.17487#page=7) | open |
-
- 
-The suite lets Experiment 2 compare pairs of problems that share a construction family with pairs from different families. Stronger agreement within a family would suggest that the usefulness of an edit depends on shared mathematical structure.
  
 ## The variant grammar
  
