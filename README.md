@@ -33,6 +33,12 @@ The first version focuses on extremal construction problems, where every candida
 
 The suite lets Experiment 2 compare pairs of problems that share a construction family with pairs from different families. Stronger agreement within a family would suggest that the usefulness of an edit depends on shared mathematical structure.
 
+### Why one problem is not enough
+ 
+A single target problem yields a single ranking of its variants. Any statement of the form "variants that add a symmetry condition tend to help" is then a statement about one sample. The screener needs many (problem, variant) pairs with measured values, and it has to be tested on problems that were left out of its training.
+ 
+A single problem can also leave every measurement at the floor. If the corpus from every variant produces the same score, every marginal gain is zero and there is nothing to rank. The suite is therefore chosen so that each problem has room between what plain search finds and what is known to be possible, at sizes a small model can generate.
+
 ## Development library
 
 The [generator](generator.py) records 40 rows per target. Each pool contains the original problem, 30 single edits and nine chosen pairs of edits. Seven single edits require a cyclic domain and are skipped. Follow a target name to see its JSONL records or a number in the last column to see the corresponding Lean definitions.
@@ -139,12 +145,6 @@ python3.11 export_lean.py --build
 ```
 
 The [standalone verifier](#run-the-verifier) for Erdős 773 also requires NumPy.
- 
-## Why one problem is not enough
- 
-A single target problem yields a single ranking of its variants. Any statement of the form "variants that add a symmetry condition tend to help" is then a statement about one sample. The screener needs many (problem, variant) pairs with measured values, and it has to be tested on problems that were left out of its training.
- 
-A single problem can also leave every measurement at the floor. If the corpus from every variant produces the same score, every marginal gain is zero and there is nothing to rank. The suite is therefore chosen so that each problem has room between what plain search finds and what is known to be possible, at sizes a small model can generate.
  
 ## Design principles
  
