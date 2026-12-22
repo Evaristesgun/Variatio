@@ -4,9 +4,7 @@
 
 When a mathematical problem has few known examples, changing one condition can make new constructions easier to find. How much of a construction survives when we restore the original condition? Variatio will compare direct search with search through variants at the same budget, scoring both on the original problem. 
 
-The main case study was [Erdős Problem 773](#the-target-erdős-problem-773), on Sidon sets of squares. However, Tyler Holland managed to disprove the proposition with the help of AI agents. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending. Instead of studying Erdős Problem 773 directly, we proposes some new conjectures based on the context of Erdős Problem 773, which is included in the [Beyong_Erdos_773](Beyond_Erdos_773.pdf)
-
-**11 December 2026 · Development pools ready for review.** Python generates variants for four of the seven planned targets. Lean 4 type-checks 132 questions, and the two implementations agree on 318 finite checks. The pools are still open to revision. The first experiment will measure what search can achieve before any model is trained.
+The main case study was [Erdős Problem 773](#the-target-erdős-problem-773), on Sidon sets of squares. However, Tyler Holland managed to disprove the proposition with the help of AI agents. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending. Instead of studying Erdős Problem 773 directly, we proposes some new conjectures based on the context of Erdős Problem 773, which is included in the [Beyong_Erdos_773](Beyond_Erdos_773.pdf).
 
 [Worked example](#two-optimal-solutions-with-different-target-scores) · [Reproduce the pools](#reproduce-the-development-pools) · [Review guide](REVIEW.md) · [Layer 1 pilot](#first-layer-1-pilot) · [Milestones](#milestones)
 
@@ -85,7 +83,7 @@ LEAN
 
 The [review sheet](REVIEW.md) lists 27 pending decisions and 26 proposed merges. T1 is a useful starting point, with [three pending entries](decisions_dev_T1.jsonl) and nine proposed merges. For each pending entry, record `keep`, `drop` or `merge:<id>` with a reviewer, date and mathematical reason in the corresponding decision log. The exporter preserves these decisions. Applying them and freezing the experimental pool are separate steps.
 
-For example, [T1-022 and T1-002](pool_dev_T1.jsonl) have identical fingerprints at sizes 10–16. At size 3 the primes allow both 2 and 3, while the nonzero squares modulo 5 allow only 1. The two optima are 2 and 1. This single case rules out equality at every size and illustrates why a fingerprint match calls for review.
+In the 14 December review,  
 
 ### Reproduce the development pools
 
