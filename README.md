@@ -91,14 +91,11 @@ For $g\in\lbrace 1,2\rbrace$, write $\mathrm{C4}(g)$ and $\mathrm{C5}(g)$ for th
 > $$
 > F(N)\asymp N^{2/3},\quad F_2(N)\asymp N^{4/5}(\log N)^{-2/5}.
 > $$
- 
-Consider a variant that checks only pairs of *distinct* roots. The roots $\{1,5,7\}$ pass that test, and restoring the original condition exposes a collision at 50,
- 
+
+We will study these conjectures by consider variations on the collision counting. 
 $$
-1^2+7^2=5^2+5^2=50.
+R_A(s)=\#\{(x,y)\in A^2:x\l y,\ x^2+y^2=s\},\quad r_A(s)=\#\{(x,y)\in A^2:x<y,\ x^2+y^2=s\}.
 $$
- 
-A corpus entry built from this variant records the rejected set, the exact collision and the condition it violates. A different collision, $1^2+8^2=4^2+7^2$, involves four distinct roots. These two collision types are the obstacle types used by the complementary strategy.
 
 ### The problem suite
  
