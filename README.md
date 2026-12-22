@@ -4,7 +4,7 @@
 
 When a mathematical problem has few known examples, changing one condition can make new constructions easier to find. How much of a construction survives when we restore the original condition? Variatio will compare direct search with search through variants at the same budget, scoring both on the original problem. 
 
-The main case study was [Erdős Problem 773](#the-target-erdős-problem-773), on Sidon sets of squares. However, Tyler Holland managed to disprove the proposition with the help of AI agents. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending. Instead of studying Erdős Problem 773 directly, we proposes some new conjectures based on the context of Erdős Problem 773, which is included in the [Beyong_Erdos_773](Beyond_Erdos_773.pdf).
+The main case study was Erdős Problem 773, on Sidon sets of squares. However, Tyler Holland managed to disprove the proposition with the help of AI agents. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending. Instead of studying Erdős Problem 773 directly, we proposes some new conjectures based on the context of Erdős Problem 773, which is included in the [Beyong_Erdos_773](Beyond_Erdos_773.pdf).
 
 [Worked example](#two-optimal-solutions-with-different-target-scores) · [Reproduce the pools](#reproduce-the-development-pools) · [Review guide](REVIEW.md) · [Layer 1 pilot](#first-layer-1-pilot) · [Milestones](#milestones)
 
@@ -53,7 +53,7 @@ Here $\mathrm{Coll}^{\ast}(A)$ counts ordered solutions of $x^2+y^2=u^2+v^2$ wit
 > **Definition.** For integers $0\leqslant m\leqslant N$, put
 >
 > $$
-> M_g(N,m):=\min_{A\subseteq[N],\ |A|=m}T_g(A)
+> M_g(N,m):=\min_{A\subset [N],\ |A|=m}T_g(A)
 > $$
 
 All conjectures below concern sufficiently large $N$ for each fixed choice of the parameters. No priority claim is intended. [Croot](https://www.erdosproblems.com/forum/thread/773#post-5603) discussed the exponent in C1 and [Bloom](https://www.erdosproblems.com/forum/thread/773#post-5615) raised a caveat. For a related counting target allowing three-root collisions and a subtractive error, see [Holland, Section 7](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy). For C3 see [Nathanson](https://arxiv.org/abs/2101.01034) and [Croot et al., Theorem 1.11](https://arxiv.org/abs/2606.17487v2).
@@ -92,10 +92,7 @@ For $g\in\lbrace 1,2\rbrace$, write $\mathrm{C4}(g)$ and $\mathrm{C5}(g)$ for th
 > F(N)\asymp N^{2/3},\quad F_2(N)\asymp N^{4/5}(\log N)^{-2/5}.
 > $$
 
-We will study these conjectures by consider variations on the collision counting. 
-$$
-R_A(s)=\#\{(x,y)\in A^2:x\l y,\ x^2+y^2=s\},\quad r_A(s)=\#\{(x,y)\in A^2:x<y,\ x^2+y^2=s\}.
-$$
+We will study these conjectures by consider variations on the collision counting $R_A(N), r_A(N)$ in 5 dimension, which is formalized as the [grammar table](#The-variant-grammar)
 
 ### The problem suite
  
