@@ -125,26 +125,6 @@ T4-036, T4-023 have counterexamples when $N = 2,4;$ the fingerprints are $2, 1.$
 Since the elements satisfying T4-036 and T4-023 are symmetrical, if there are more than $2$ elements in the original Sidon set, which is identical in two variations, we are able to find $x + y = x' + y' = n+1$ (T4-023),  $x + y \equiv x' + y' \equiv 0 \pmod{n}$ (T4-036). The arguments fails only when $n = 2,4.$
 
 By the observations, if the Symmetry condition $S$ renders the variation to be small-solution ($O(1)$ solutions), then it should be classified as the control group. The function of these variations can be used to test the model ability to identify symmetric patterns when the model is subjected to relatively large $N.$ The small-solution samples will assume the role to train the model to recognized that strong symmetrical conditions is correlated to the slow growth of the solutions.
-
-### Reproduce the development pools
-
-Run these commands from the repository root with Python 3.11. The pool tests rebuild all four targets twice, compare file bytes and check that removing fourth powers changes both the specification hash and the T1 pool hash.
-
-```bash
-python3.11 -m unittest -v test_pool
-python3.11 export_pools.py
-```
-
-For each target, the exporter writes a pool, ten blind selections in one file and a decision log. For instance, T2 produces [the pool](pool_dev_T2.jsonl), [the blind selections](blind_dev_T2.jsonl) and [the review log](decisions_dev_T2.jsonl). The command prints the SHA-256 hashes of the specification and the pool and blind files.
-
-To regenerate and check the Lean modules, install Elan and follow the [Lean setup](LEAN.md). The first command downloads the Mathlib build cache.
-
-```bash
-(cd lean && lake exe cache get)
-python3.11 export_lean.py --build
-```
-
-The [standalone verifier](#run-the-verifier) for Erdős 773 also requires NumPy.
  
 ## Design principles
  
@@ -205,6 +185,26 @@ Of the 75 kept variants, 17 carry the label `embedding`, 25 `window`, 16 `repair
 **Layer 2 · Model transfer.** A small Transformer trained from scratch samples candidates for held-out target instances beyond the reach of the corpus itself. Each strategy, seed and problem needs a separate training run, so the planned models have about 1–5 million parameters. Scores are reported before and after a fixed repair step that deletes elements involved in collisions.
 
 For a variant $v$, replace part of a base corpus from direct target search with verified examples from $v$. Hold the token budget fixed and average over independent corpora. The transfer label is
+
+### Reproduce the development pools
+
+Run these commands from the repository root with Python 3.11. The pool tests rebuild all four targets twice, compare file bytes and check that removing fourth powers changes both the specification hash and the T1 pool hash.
+
+```bash
+python3.11 -m unittest -v test_pool
+python3.11 export_pools.py
+```
+
+For each target, the exporter writes a pool, ten blind selections in one file and a decision log. For instance, T2 produces [the pool](pool_dev_T2.jsonl), [the blind selections](blind_dev_T2.jsonl) and [the review log](decisions_dev_T2.jsonl). The command prints the SHA-256 hashes of the specification and the pool and blind files.
+
+To regenerate and check the Lean modules, install Elan and follow the [Lean setup](LEAN.md). The first command downloads the Mathlib build cache.
+
+```bash
+(cd lean && lake exe cache get)
+python3.11 export_lean.py --build
+```
+
+The [standalone verifier](#run-the-verifier) for Erdős 773 also requires NumPy.
 
 $$
 \Delta_{\mathrm{transfer}}(v)
