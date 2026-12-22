@@ -2,7 +2,9 @@
 
 **Which variants of a hard problem are worth exploring, and can a model learn to tell?**
 
-When a mathematical problem has few known examples, changing one condition can make new constructions easier to find. How much of a construction survives when we restore the original condition? Variatio will compare direct search with search through variants at the same budget, scoring both on the original problem. The main case study is [Erdős Problem 773](#the-target-erdős-problem-773), on Sidon sets of squares.
+When a mathematical problem has few known examples, changing one condition can make new constructions easier to find. How much of a construction survives when we restore the original condition? Variatio will compare direct search with search through variants at the same budget, scoring both on the original problem. 
+
+The main case study was [Erdős Problem 773](#the-target-erdős-problem-773), on Sidon sets of squares. However, Tyler Holland managed to disprove the proposition with the help of AI agents. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending.
 
 **11 December 2026 · Development pools ready for review.** Python generates variants for four of the seven planned targets. Lean 4 type-checks 132 questions, and the two implementations agree on 318 finite checks. The pools are still open to revision. The first experiment will measure what search can achieve before any model is trained.
 
