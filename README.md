@@ -16,7 +16,34 @@ The main case study was [Erdős Problem 773](#the-target-erdős-problem-773), on
 
 The first version focuses on extremal construction problems, where every candidate can be checked exactly. The longer-term goal is to help mathematicians choose which related problems to study, including when seeking counterexamples or proving a statement under modified assumptions.
 
-## The problem suite
+## The target: Further Conjectures for Erdős Problem 773
+ 
+Choose roots from $1,\cdots,N$ and square them. The resulting set is *Sidon* if every unordered pair of its elements has a different sum, an element being allowed to pair with itself. If $F(N)$ is the largest possible size of such a set, Erdős Problem 773 asks whether
+ 
+$$
+F(N)=N^{1-o(1)}.
+$$
+ 
+Alon and Erdős obtained $N^{2/3-o(1)}$ from a random subset, and Lefmann and Thiele improved this to $\gg N^{2/3}$. The best upper bound, $N\exp(-c\log N/\log\log N)$, is due to Croot, Mao, Pohoata, Sheffer and Yip ([arXiv:2606.17487](https://arxiv.org/abs/2606.17487), 2026). The problem is open and cannot be settled by a finite computation. [Erdős Problem 773](https://www.erdosproblems.com/773) · [OEIS A390813](https://oeis.org/A390813)
+ 
+The newest advance is an upper bound, and a construction can never establish an upper bound, so it cannot be "rediscovered" from a corpus of verified sets. Its mechanism enters the experiment through finite shadows that can be checked exactly, all generated as ordinary variants.
+ 
+- **A collision certificate.** Let $A$ be a Sidon set in $[M]$ that meets $m_d$ residue classes modulo $d$. Counting ordered pairs $a\ne b$ with $d\mid a-b$ in two ways gives
+  $$
+  \frac{|A|^2}{m_d}-|A|\le 2\left\lfloor\frac{M-1}{d}\right\rfloor ,
+  $$
+  since Cauchy–Schwarz bounds the count from below and each nonzero difference occurs at most once. Squares meet few classes modulo small moduli, which makes this a computable upper bound for each $N$.
+- **Residue-restricted Sidon sets.** The largest Sidon subset of the integers in $[M]$ whose residues modulo each $p$ in a fixed list lie in the squares, compared with the same family when the allowed residues are a random set of the same size. The general theorem in the 2026 paper assumes only a bound on how many residue classes the set meets, so a systematic gap between the two families would itself be a finding. This comparison needs no model and is the side study in the first report.
+ 
+Consider a variant that checks only pairs of *distinct* roots. The roots $\{1,5,7\}$ pass that test, and restoring the original condition exposes a collision at 50,
+ 
+$$
+1^2+7^2=5^2+5^2=50.
+$$
+ 
+A corpus entry built from this variant records the rejected set, the exact collision and the condition it violates. A different collision, $1^2+8^2=4^2+7^2$, involves four distinct roots. These two collision types are the obstacle types used by the complementary strategy.
+
+### The problem suite
  
 | Problem | Object checked by the verifier | Known answer or best construction | Algebraic family |
 | --- | --- | --- | --- |
@@ -256,33 +283,6 @@ The screener reads a problem and a candidate variant as a short sequence of gram
  
 With seven problems and roughly thirty variants per problem, the planning estimate is about 180 labeled examples per training fold. The actual count will depend on review, available lifts and measured labels. Once validated, the screener ranks the variants of Erdős Problem 773, a corpus is built from its choices, and the result is reported. No progress on 773 itself is claimed.
  
-## The target: Erdős Problem 773
- 
-Choose roots from $1,\ldots,N$ and square them. The resulting set is *Sidon* if every unordered pair of its elements has a different sum, an element being allowed to pair with itself. If $F(N)$ is the largest possible size of such a set, Erdős Problem 773 asks whether
- 
-$$
-F(N)=N^{1-o(1)}.
-$$
- 
-Alon and Erdős obtained $N^{2/3-o(1)}$ from a random subset, and Lefmann and Thiele improved this to $\gg N^{2/3}$. The best upper bound, $N\exp(-c\log N/\log\log N)$, is due to Croot, Mao, Pohoata, Sheffer and Yip ([arXiv:2606.17487](https://arxiv.org/abs/2606.17487), 2026). The problem is open and cannot be settled by a finite computation. [Erdős Problem 773](https://www.erdosproblems.com/773) · [OEIS A390813](https://oeis.org/A390813)
- 
-The newest advance is an upper bound, and a construction can never establish an upper bound, so it cannot be "rediscovered" from a corpus of verified sets. Its mechanism enters the experiment through finite shadows that can be checked exactly, all generated as ordinary variants.
- 
-- **A collision certificate.** Let $A$ be a Sidon set in $[M]$ that meets $m_d$ residue classes modulo $d$. Counting ordered pairs $a\ne b$ with $d\mid a-b$ in two ways gives
-  $$
-  \frac{|A|^2}{m_d}-|A|\le 2\left\lfloor\frac{M-1}{d}\right\rfloor ,
-  $$
-  since Cauchy–Schwarz bounds the count from below and each nonzero difference occurs at most once. Squares meet few classes modulo small moduli, which makes this a computable upper bound for each $N$.
-- **Residue-restricted Sidon sets.** The largest Sidon subset of the integers in $[M]$ whose residues modulo each $p$ in a fixed list lie in the squares, compared with the same family when the allowed residues are a random set of the same size. The general theorem in the 2026 paper assumes only a bound on how many residue classes the set meets, so a systematic gap between the two families would itself be a finding. This comparison needs no model and is the side study in the first report.
- 
-Consider a variant that checks only pairs of *distinct* roots. The roots $\{1,5,7\}$ pass that test, and restoring the original condition exposes a collision at 50,
- 
-$$
-1^2+7^2=5^2+5^2=50.
-$$
- 
-A corpus entry built from this variant records the rejected set, the exact collision and the condition it violates. A different collision, $1^2+8^2=4^2+7^2$, involves four distinct roots. These two collision types are the obstacle types used by the complementary strategy.
- 
 ## Preliminary measurements
  
 These exploratory runs use Sidon sets in $[M]=\{0,\ldots,M-1\}$ and involve no model. The symmetry comparison below used different time limits. The planned Layer 1 runs will match verifier-call budgets.
@@ -317,7 +317,7 @@ At $m=183$ and $m=273$ only the symmetry variant reaches the extremal structure,
 - [x] Generate the T1–T4 development pools, blind selections and review logs. Verify reproducible builds and SHA-256 hashes.
 - [x] Generate 132 Lean questions and cross-check the 106 fingerprints at sizes 10, 11 and 12.
 - [x] Prove the T2 odd-root embedding and verify a nine-root construction at size 12.
-- [ ] Review the pending entries and the proposed merges. Record the rationale for each decision.
+- [x] Review the pending entries and the proposed merges. Record the rationale for each decision.
 - [ ] Fix singleton handling, mixed Boolean inputs and overflow in the standalone routines. Build a shared verifier that returns violation counts.
 - [ ] Implement fixed-budget search, lifts and target verification. Run the [T1 pilot](#first-layer-1-pilot) and resolve how to handle variants without a lift.
 - [ ] Prove the square-translation rule for T2-007 and T2-000 in Lean and link it to the merge.
