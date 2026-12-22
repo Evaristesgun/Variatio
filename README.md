@@ -83,7 +83,16 @@ LEAN
 
 The [review sheet](REVIEW.md) lists 27 pending decisions and 26 proposed merges. T1 is a useful starting point, with [three pending entries](decisions_dev_T1.jsonl) and nine proposed merges. For each pending entry, record `keep`, `drop` or `merge:<id>` with a reviewer, date and mathematical reason in the corresponding decision log. The exporter preserves these decisions. Applying them and freezing the experimental pool are separate steps.
 
-In the 14 December review, T1-022 and T1-002 are discovered to have identical fingerprints for $N = 10, 11, \cdots, 16.$ At $N = 17,$ their optima are 5 and 4 respectively. 
+In the 14 December review, T1-022 and T1-002 are discovered to have identical fingerprints for $N = 10, 11, \cdots, 16.$ At $N = 17,$ their optima are 5 and 4 respectively. The result has called a new paradigm to match the fingerprints of variations.
+
+The variations with an alternative mapping $f(x)$ can be converted to the regular mapping id through transformation 
+$$\Phi_f(S) := \set{f(a): a \in S}.$$ If $S \subset [n]$ is a valid set in variations with mapping $f,$ $\Phi_f(S)$ is a valid set in the rescaled variation with size $[f(n)].$ The $\Phi$ is a lift. 
+
+The score should be based on the MSE of variations and original problem using the $\Phi(S),$ which is related to the refined fingerprint, as well as the difference between the variation and the original problem. 
+$$MSE_W(V, T) = \frac{1}{|W|} \sum_{N \in W} (F_{V}(N) - F_T(N))^2.$$
+For example, if a variation achieved similar fingerprints with original problem with whether a few differences or many differences, it is reasonable for us to assume the varaition is close related to its origin.
+
+I, thus, hypothesized that lower MSE between a variation and its original problem implies the greater value for searching while limited budgets. 
 
 ### Reproduce the development pools
 
