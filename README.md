@@ -182,6 +182,19 @@ LEAN
 
 </details>
 
+### New Fingerprint Method
+
+The Fingerprints should be substituted since the current $[10, 16]$ interval cannot distinguish the difference between the original problem and variations. We should apply a special development size for T3: randomly selecting numbers from intervals 
+
+$$
+I_p = \lbrace (30i, 30(i+1)] : 0 \le i < 10 \rbrace
+$$
+
+which saves us time and covers almost all scenario in $[0, 300]$ efficiently. 
+
+Falsifiable Check and coverage consequences:
+The revised sampling scheme extends the coverage to $n=300$. We require it to detect binding constraints in at least eight of the twelve previously inactive T3 variants. Any admissible sample failing this requirement invalidates the coverage guarantee.
+
 ### Reviewing a pool
 
 The [review sheet](REVIEW.md) lists 27 pending decisions and 26 proposed merges. T1 is a useful starting point, with [three pending entries](decisions_dev_T1.jsonl) and nine proposed merges. For each pending entry, record `keep`, `drop` or `merge:<id>` with a reviewer, date and mathematical reason in the corresponding decision log. The exporter preserves these decisions. Applying them and freezing the experimental pool are separate steps.
