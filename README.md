@@ -83,7 +83,7 @@ LEAN
 
 The [review sheet](REVIEW.md) lists 27 pending decisions and 26 proposed merges. T1 is a useful starting point, with [three pending entries](decisions_dev_T1.jsonl) and nine proposed merges. For each pending entry, record `keep`, `drop` or `merge:<id>` with a reviewer, date and mathematical reason in the corresponding decision log. The exporter preserves these decisions. Applying them and freezing the experimental pool are separate steps.
 
-In the 14 December review,  
+In the 14 December review, T1-022 and T1-002 are discovered to have identical fingerprints for $N = 10, 11, \cdots, 16.$ At $N = 17,$ their optima are 5 and 4 respectively. 
 
 ### Reproduce the development pools
 
