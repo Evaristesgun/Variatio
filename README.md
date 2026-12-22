@@ -92,7 +92,14 @@ The score should be based on the MSE of variations and original problem using th
 $$MSE_W(V, T) = \frac{1}{|W|} \sum_{N \in W} (F_{V}(N) - F_T(N))^2.$$
 For example, if a variation achieved similar fingerprints with original problem with whether a few differences or many differences, it is reasonable for us to assume the varaition is close related to its origin.
 
-I, thus, hypothesized that lower MSE between a variation and its original problem implies the greater value for searching while limited budgets. 
+Thus, we hypothesized that lower MSE between a variation and its original problem implies greater value for target searching in limited budgets.
+
+### Control Group
+T4-036, T4-023 have counterexamples when $N = 2,4;$ the fingerprints are $2, 1.$ However, the only counterexamples found are $N=2$ when searching through $1 \l N < 100.$ We conjecture that when $N > 4,$ T4-036, T4-023 have the same fingerprints $2.$ 
+
+Since the elements satisfying T4-036 and T4-023 are symmetrical, if there are more than $2$ elements in the original Sidon set, which is identical in two variations, we are able to find $x + y = x' + y' = n+1$ (T4-023),  $x + y \equiv x' + y' \equiv 0 \pmod{n}$ (T4-036). The arguments fails only when $n = 2,4.$
+
+By the observations, if the Symmetry condition $S$ renders the variation to be small-solution ($O(1)$ solutions), then it should be classified as the control group. The function of these variations can be used to test the model ability to identify symmetric patterns when the model is subjected to relatively large $N.$
 
 ### Reproduce the development pools
 
