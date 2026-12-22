@@ -150,7 +150,8 @@ These rules hold for every problem and every run.
 | Cap sets in $\mathbb F_3^n$ | sets with no three points on a line | best-known constructions for small $n$ (FunSearch and later work) | other |
 | No-isosceles subsets of $[n]^2$ | point sets with no isosceles triangle | exact optima for small $n$, best-known values from PatternBoost and AlphaEvolve | other |
 | Sidon sets among cubes | sets of cubes with distinct pairwise sums | exact values for small $N$ by search | other |
-| **Erdős Problem 773** (target) | sets of squares with distinct pairwise sums | exact values for $N\le 68$ ([OEIS A390813](https://oeis.org/A390813)) | open |
+| Erdős Problem 773 | sets of squares with distinct pairwise sums | Tyler Holland and Epoch results | other |
+||
  
 The suite lets Experiment 2 compare pairs of problems that share a construction family with pairs from different families. Stronger agreement within a family would suggest that the usefulness of an edit depends on shared mathematical structure.
  
