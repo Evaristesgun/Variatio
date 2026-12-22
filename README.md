@@ -95,11 +95,11 @@ For example, if a variation achieved similar fingerprints with original problem 
 Thus, we hypothesized that lower MSE between a variation and its original problem implies greater value for target searching in limited budgets.
 
 ### Control Group
-T4-036, T4-023 have counterexamples when $N = 2,4;$ the fingerprints are $2, 1.$ However, the only counterexamples found are $N=2$ when searching through $1 \l N < 100.$ We conjecture that when $N > 4,$ T4-036, T4-023 have the same fingerprints $2.$ 
+T4-036, T4-023 have counterexamples when $N = 2,4;$ the fingerprints are $2, 1.$ However, the only counterexamples found are $N=2$ when searching through $1 \le N < 100.$ We conjecture that when $N > 4,$ T4-036, T4-023 have the same fingerprints $2.$ 
 
 Since the elements satisfying T4-036 and T4-023 are symmetrical, if there are more than $2$ elements in the original Sidon set, which is identical in two variations, we are able to find $x + y = x' + y' = n+1$ (T4-023),  $x + y \equiv x' + y' \equiv 0 \pmod{n}$ (T4-036). The arguments fails only when $n = 2,4.$
 
-By the observations, if the Symmetry condition $S$ renders the variation to be small-solution ($O(1)$ solutions), then it should be classified as the control group. The function of these variations can be used to test the model ability to identify symmetric patterns when the model is subjected to relatively large $N.$ 
+By the observations, if the Symmetry condition $S$ renders the variation to be small-solution ($O(1)$ solutions), then it should be classified as the control group. The function of these variations can be used to test the model ability to identify symmetric patterns when the model is subjected to relatively large $N.$ The small-solution samples will assume the role to train the model to recognized that strong symmetrical conditions is correlated to the slow growth of the solutions.
 
 ### Reproduce the development pools
 
