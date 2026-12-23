@@ -4,7 +4,7 @@
 
 When a mathematical problem has few known examples, changing one condition can make new constructions easier to find. How much of a construction survives when we restore the original condition? Variatio will compare direct search with search through variants at the same budget, scoring both on the original problem. 
 
-The main case study was Erdős Problem 773, on Sidon sets of squares. However, Tyler Holland managed to disprove the proposition with the help of AI agents. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending. Instead of studying Erdős Problem 773 directly, we proposes some new conjectures based on the context of Erdős Problem 773, which is included in the [Beyong_Erdos_773](Beyond_Erdos_773.pdf).
+The main case study was Erdős Problem 773, on Sidon sets of squares. Tyler Holland directed an AI-assisted proof that rules out the proposed growth rate $N^{1-o(1)}$. His account credited OpenAI Codex and other AI agents with developing the proof and formalization. The [manuscript](https://github.com/GitDrippin/Erdos773/blob/main/Manuscript.md) is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending. We now study further conjectures arising from this problem in [Beyond Erdős 773](Beyond_Erdos_773.pdf).
 
 [Worked example](#two-optimal-solutions-with-different-target-scores) · [Reproduce the pools](#reproduce-the-development-pools) · [Review guide](REVIEW.md) · [Layer 1 pilot](#first-layer-1-pilot) · [Milestones](#milestones)
 
@@ -18,13 +18,13 @@ The first version focuses on extremal construction problems, where every candida
 
 ## The target: Further Conjectures for Erdős Problem 773
  
-Choose roots from $1,\cdots,N$ and square them. The resulting set is *Sidon* if every unordered pair of its elements has a different sum, an element being allowed to pair with itself. If $F(N)$ is the largest possible size of such a set, Erdős Problem 773 asks whether
+Choose roots from $1,\cdots,N$ and square them. The resulting set is *Sidon* if every unordered pair of its elements has a different sum, an element being allowed to pair with itself. If $F(N)$ is the largest possible size of such a set, one question in Erdős Problem 773 was whether
  
 $$ 
 F(N)=N^{1-o(1)}.
 $$
  
-Tyler Holland directed the proof of the **RootClaim**. His account credits OpenAI Codex and other AI agents with developing the proof and formalization. The manuscript is dated 12 December 2026. Palomar records machine verification on 15 December. The repository reports that independent human peer review is pending
+Tyler Holland directed the proof of **[RootClaim](https://github.com/GitDrippin/Erdos773/blob/37b898e0a3dbe7a980238dcd5eaa862a5f6989eb/Solution.lean)**. For all sufficiently large $N$, every set of at least $N^{1-10^{-120}}$ roots in $\lbrace 1,\ldots,N\rbrace$ contains four distinct roots $x,y,u,v$ with $x^2+y^2=u^2+v^2$. This rules out the proposed growth rate and leaves the optimal exponent open. His account credits OpenAI Codex and other AI agents with developing the proof and formalization. The manuscript is dated 12 December 2026. [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-15-000029&version=1) records machine verification on 15 December. The [repository](https://github.com/GitDrippin/Erdos773#formal-statements-and-verification) reports that independent human peer review is pending.
 
 From the arguments of **RootClaim**, there are insightful extended conjectures. 
 
@@ -53,12 +53,14 @@ Here $\mathrm{Coll}^{\ast}(A)$ counts ordered solutions of $x^2+y^2=u^2+v^2$ wit
 > **Definition.** For integers $0\leqslant m\leqslant N$, put
 >
 > $$
-> M_g(N,m):=\min_{A\subset [N],\ |A|=m}T_g(A)
+> M_g(N,m):=\min_{A\subseteq [N],\ |A|=m}T_g(A)
 > $$
 
 All conjectures below concern sufficiently large $N$ for each fixed choice of the parameters. No priority claim is intended. [Croot](https://www.erdosproblems.com/forum/thread/773#post-5603) discussed the exponent in C1 and [Bloom](https://www.erdosproblems.com/forum/thread/773#post-5615) raised a caveat. For a related counting target allowing three-root collisions and a subtractive error, see [Holland, Section 7](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy). For C3 see [Nathanson](https://arxiv.org/abs/2101.01034) and [Croot et al., Theorem 1.11](https://arxiv.org/abs/2606.17487v2).
 
 > **Conjecture C1** (Precise exponent). $F(N)=N^{2/3+o(1)}$. Equivalently, for every $\varepsilon>0$, every $A\subseteq[N]$ with $m\geqslant N^{2/3+\varepsilon}$ satisfies $\mathrm{Coll}^{\ast}(A)>0$.
+
+The equivalence uses $F(N)\gg N^{2/3}$ and $F(N)\leqslant F^{\ast}(N)\leqslant 2F(N)$, where $F^{\ast}(N)$ is the largest size of $A\subseteq[N]$ with $r_A(s)\leqslant 1$ for every $s$. See [Bosio–Riblet–Tarr, Theorem 1.1 and Lemma 2.1](https://arxiv.org/pdf/2607.02728v2).
 
 > **Conjecture C2** (Lower bound of collision). $\forall\varepsilon>0, \exists c_\varepsilon>0$ such that
 >
@@ -92,7 +94,7 @@ For $g\in\lbrace 1,2\rbrace$, write $\mathrm{C4}(g)$ and $\mathrm{C5}(g)$ for th
 > F(N)\asymp N^{2/3},\quad F_2(N)\asymp N^{4/5}(\log N)^{-2/5}.
 > $$
 
-We will study these conjectures by consider variations on the collision counting $R_A(N), r_A(N)$ in 5 dimension, which is formalized as the [grammar table](#The-variant-grammar)
+We will study variations of the representation counts $R_A(s)$ and $r_A(s)$ using the five slots in the [grammar table](#the-variant-grammar). In C4 we fix $m$ and minimize $T_g(A)$ over all $m$-element subsets. In C5 we maximize the cardinality subject to $R_A(s)\leqslant g$ for every $s$.
 
 ### The problem suite
  
@@ -106,7 +108,7 @@ We will study these conjectures by consider variations on the collision counting
 | Sidon sets among cubes | sets of cubes with distinct pairwise sums | exact values for small $N$ by search | other |
 | Erdős Problem 773 | sets of squares with distinct pairwise sums | Tyler Holland and Epoch results | other |
 | Conjecture C1 | TBD | [Croot](https://www.erdosproblems.com/forum/thread/773#post-5603) hypothesized the same exponent in April 2026 | open |
-| Conjecture C2 | TBD | [Holland](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) has developed similar result with different conditions | open |
+| Conjecture C2 | TBD | [Holland](https://github.com/GitDrippin/Erdos773/blob/main/ResearchHistory.md#7-supersaturation-and-additive-energy) considered a related estimate allowing three-root collisions and a subtractive error. His argument left the case of arbitrary subsets open. | open |
 | Conjecture C3 | TBD | Some weak upper bound developed by [Croot et al.](https://arxiv.org/pdf/2606.17487#page=7) | open |
 
 The suite lets Experiment 2 compare pairs of problems that share a construction family with pairs from different families. Stronger agreement within a family would suggest that the usefulness of an edit depends on shared mathematical structure.
@@ -129,7 +131,7 @@ The [generator](generator.py) records 40 rows per target. Each pool contains the
 | [T4 · $B_3$ sets in an interval](pool_dev_T4.jsonl) | 1 | 21 | 2 | 9 | 7 | [33](lean/Variatio/Pool/T4.lean) |
 | **Total** | **4** | **75** | **27** | **26** | **28** | **132** |
 
-In order to synthesize conjecture C3, the new target problem involving quadratic form will be developed as T5 · Sidon sets in quadratic forms.
+For C3 we plan to develop T5 · Sidon sets in quadratic forms. When $a\neq b$, we need to distinguish the ordered pairs $(x,y)$ and $(y,x)$ for $x\neq y$. The current sum $f(x)+f(y)$ is unchanged when we exchange the two roots.
 
 **How to read the counts.** Of 160 rows, 28 are inapplicable. Lean declares a question for each of the other 132, including the four originals and 26 proposed merges. The 75 kept and 27 pending variants, together with the four originals, give 106 [fingerprints](fingerprint.py). Each fingerprint records the exact optimum at sizes 10–16, with a marker for undefined sizes. The variant selector will learn from measured [search reach or model transfer](#two-layers-of-measurement) for each problem–variant pair.
 
@@ -184,16 +186,16 @@ LEAN
 
 ### New Fingerprint Method
 
-The Fingerprints should be substituted since the current $[10, 16]$ interval cannot distinguish the difference between the original problem and variations. We should apply a special development size for T3: randomly selecting numbers from intervals 
+Some variants have the same fingerprint as the original problem throughout $[10,16]$. For example, [T3-009 and T3-000](pool_dev_T3.jsonl) agree at all seven sizes, while T3-002 already differs at size 10. For T3 we propose to sample integer sizes at random from each of the ten intervals
 
 $$
-I_p = \lbrace (30i, 30(i+1)] : 0 \le i < 10 \rbrace
+I_i=(30i,30(i+1)],\qquad i=0,1,\ldots,9.
 $$
 
-which saves us time and covers almost all scenario in $[0, 300]$ efficiently. 
+This extends the sampling range to 300. We have yet to measure the time required or how many variants the sample distinguishes.
 
-Falsifiable Check and coverage consequences:
-The revised sampling scheme extends the coverage to $n=300$. We require it to detect binding constraints in at least eight of the twelve previously inactive T3 variants. Any admissible sample failing this requirement invalidates the coverage guarantee.
+**Falsifiable check.**
+Of the 14 pending T3 variants, 12 carry the flag `never_binds` at sizes 10–16. We require the sample to detect a binding constraint in at least eight of these twelve variants. A sample that detects fewer than eight fails this check.
 
 ### Reviewing a pool
 
@@ -211,11 +213,11 @@ For example, if a variation achieved similar fingerprints with original problem 
 Thus, we hypothesized that lower MSE between a variation and its original problem implies greater value for target searching in limited budgets.
 
 ### Control Group
-T4-036, T4-023 have counterexamples when $N = 2,4;$ the fingerprints are $2, 1.$ However, the only counterexamples found are $N=2$ when searching through $1 \le N < 100.$ We conjecture that when $N > 4,$ T4-036, T4-023 have the same fingerprints $2.$ 
+At both $N=2$ and $N=4$, [T1-023](lean/Variatio/Pool/T1.lean#L573-L594) has optimum 2 and [T1-036](lean/Variatio/Pool/T1.lean#L731-L752) has optimum 1. At $N=3,5,6$ both optima are 2. We conjecture that both are 2 for all $N>4$.
 
-Since the elements satisfying T4-036 and T4-023 are symmetrical, if there are more than $2$ elements in the original Sidon set, which is identical in two variations, we are able to find $x + y = x' + y' = n+1$ (T4-023),  $x + y \equiv x' + y' \equiv 0 \pmod{n}$ (T4-036). The arguments fails only when $n = 2,4.$
+In T1-023, each root and its reflection sum to $N+1$. In T1-036, each root and its negative sum to 0 modulo $N$. A fixed point pairs with itself. Two distinct orbits would therefore give two different unordered pairs with the same sum. This gives an upper bound of 2. To attain it we still need a feasible pair. The corresponding $B_3$ variants [T4-023](lean/Variatio/Pool/T4.lean#L573-L594) and [T4-036](lean/Variatio/Pool/T4.lean#L731-L752) test three-term sums and have optima 2 and 1 respectively at $N=6$.
 
-By the observations, if the Symmetry condition $S$ renders the variation to be small-solution ($O(1)$ solutions), then it should be classified as the control group. The function of these variations can be used to test the model ability to identify symmetric patterns when the model is subjected to relatively large $N.$ The small-solution samples will assume the role to train the model to recognized that strong symmetrical conditions is correlated to the slow growth of the solutions.
+If the symmetry condition $S$ forces the maximum feasible cardinality to remain $O(1)$ as $N$ grows, we propose to keep the variant in the control group. We plan to train the model on these examples and test on unseen sizes whether it recognizes when symmetry restricts the growth of the optimum.
  
 ## Design principles
  
@@ -257,7 +259,7 @@ The review flags matching fingerprints, conditions that never bind, and cases wh
 | `Feasible n A` | The roots in $A$ lie in $\{1,\ldots,n\}$, are all odd and have distinct unordered pair sums of squares, including self-pairs. |
 | `Defined n` | The problem makes sense at this size. For this variant it holds at every size. |
 | `optimum n` | The largest feasible cardinality. At size 12 it is 5, compared with 9 for the original problem. |
-| `question : Prop` | Does this optimum satisfy the growth condition inherited from Erdős 773? Declaring the proposition leaves its proof open. |
+| `question : Prop` | Does this optimum satisfy the growth condition inherited from Erdős 773? This declaration states the question. It supplies no proof. |
 
 **Finite checks.** The [check modules](lean/Variatio/Check) enumerate subsets independently of Python at sizes 10, 11 and 12. Across 106 entries, all 318 comparisons agree. They cover 278 numerical optima and 40 undefined sizes. For example, at size 12, [T1-032](lean/Variatio/Pool/T1.lean#L635) has no unit of order three, so the result is `none`. In [T1-039](lean/Variatio/Pool/T1.lean#L803) reflection sends every odd input to an even one. Only the empty set qualifies, so the result is `some 0`. Python also computes sizes 13–16. An earlier development test compared Lean with independent brute force on 1,056 entry–size pairs at sizes 1–8.
 
@@ -265,7 +267,7 @@ The review flags matching fingerprints, conditions that never bind, and cases wh
 
 **Next proof.** [T2-007](lean/Variatio/Pool/T2.lean#L189) replaces $x^2$ with $x^2+1$, adding two to every pair sum. The goal is to prove in Lean that T2-007 and T2-000 have the same feasible root sets and hence the same optimum at every size.
 
-The T2 growth condition over $\mathbb N$ requires $N^{k-1}\le F(N)^k$ eventually for each $k\ge1$. The project has yet to prove in Lean that this agrees with the real-power formulation of `erdos_773` in [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures). Extending the suite will require vocabulary for permutations, $\mathbb F_3^n$ and grids. The long-term goal is to express the conditions of a general Lean proposition as editable slots while retaining its conclusion.
+In the published [T2 pool](lean/Variatio/Pool/T2.lean#L39-L40), the original growth condition over $\mathbb N$ requires $N^{k-1}\le F(N)^k$ eventually for each $k\ge1$. The project has yet to prove in Lean that this agrees with the real-power formulation of `erdos_773` in [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures). Extending the suite will require vocabulary for permutations, $\mathbb F_3^n$ and grids. The long-term goal is to express the conditions of a general Lean proposition as editable slots while retaining its conclusion.
 
 ## Two layers of measurement
 
@@ -381,8 +383,10 @@ At $m=183$ and $m=273$ only the symmetry variant reaches the extremal structure,
 - [x] Generate the T1–T4 development pools, blind selections and review logs. Verify reproducible builds and SHA-256 hashes.
 - [x] Generate 132 Lean questions and cross-check the 106 fingerprints at sizes 10, 11 and 12.
 - [x] Prove the T2 odd-root embedding and verify a nine-root construction at size 12.
-- [x] Review the pending entries and the proposed merges. Record the rationale for each decision.
-- [ ] Fix singleton handling, mixed Boolean inputs and overflow in the standalone routines. Build a shared verifier that returns violation counts.
+- [x] Carry out a first review of T1-006, T1-022 and T1-036 outside the development window.
+- [ ] Complete the review of the pending entries and proposed merges. Record the rationale for each decision.
+- [x] Handle empty and singleton inputs, reject mixed Boolean inputs and use exact integer arithmetic in `verify` and `greedy`.
+- [ ] Build a shared verifier that returns violation counts.
 - [ ] Implement fixed-budget search, lifts and target verification. Run the [T1 pilot](#first-layer-1-pilot) and resolve how to handle variants without a lift.
 - [ ] Prove the square-translation rule for T2-007 and T2-000 in Lean and link it to the merge.
 - [ ] Extend the grammar, verifier and Lean definitions to Costas arrays, cap sets and no-isosceles subsets of the grid.
@@ -432,7 +436,7 @@ print(size, roots)  # 7 [1, 2, 3, 4, 5, 6, 8]
 assert verify(roots) is None
 ```
  
-For two or more distinct positive integer roots, `verify` scans unordered pairs in sorted order, including self-pairs. It returns the first two pairs with the same sum, or `None` if all sums are distinct. The example finds `((1, 7), (5, 5))` at 50 and `((1, 8), (4, 7))` at 65. The current `verify` rejects valid singletons and can overflow on large square sums. In `greedy`, NumPy can convert a Boolean in a mixed list to an integer before the type check. These cases remain on the verifier checklist.
+`verify` scans the sorted roots in unordered pairs, including self-pairs. It returns the first two pairs with the same sum, or `None` if all sums are distinct. The example finds `((1, 7), (5, 5))` at 50 and `((1, 8), (4, 7))` at 65. Both `verify` and `greedy` accept empty and singleton inputs. They check that the roots are distinct positive integers, reject Boolean values and convert NumPy integers to Python integers before squaring.
  
 `largest_sidon(N)` returns the optimum size and one set of roots attaining it. It tries including and excluding each root in increasing order, stores the square sums for the current branch, and prunes a branch when the remaining roots cannot improve the best size. Its results agree with a brute-force check for $N\le 15$.
  
