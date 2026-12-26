@@ -74,3 +74,20 @@ Reviewers can record keep, drop, or merge:<id> in the corresponding decisions fi
 1. Which solution maps, if any, can transfer a construction when the normalized polynomial changes? These entries currently have lift `none`.
 2. Should degenerate symmetries remain as controls? For interval reflection with identity images, each nontrivial orbit contributes a pair with the same sum; a fixed point contributes a self-pair with that sum.
 3. Does the cube target distinguish enough variants at sizes 10–16? Fourteen entries are pending and twelve have `never_binds`. Decide whether to keep this target at these sizes or revise the experimental window before freezing it.
+
+## T2 · 2026-12-25 · P3 core (1–3)
+
+**Prediction.** Keep the size and the input set fixed. The proposed lift from T2-007 to T2-000 is the identity, so it preserves cardinality. A set feasible for 007 but infeasible for 000 at the same size would refute the transfer. A discrepancy in either direction would refute equality of the families. These refer to the actual [T2 predicates](lean/Variatio/Pool/T2.lean), including size zero.
+
+| Size | Set | 007 | 000 | Deciding check |
+|---|---|---|---|---|
+| 0 | ∅ | yes | yes | The interval is empty and there are no pairs. |
+| 0 | {1} | no | no | The singleton passes both Sidon tests but lies outside the interval. |
+| 23 | {7,17,23} | no | no | {7,23} and {17,17} both give 578 under 000 and 580 under 007. |
+| 23 | {8,17,23} | yes | yes | All six sums under 000 are distinct (128, 353, 578, 593, 818, 1058). Each increases by two under 007. |
+
+**Strongest checked result.** In [T2Review.lean](lean/Variatio/T2Review.lean), `lift_card` proves cardinality preservation. In `pair_shift`, the hypothesis `s.card = 2` lets `Multiset.card_eq_two.mp` supply two entries. Rewriting by their multiset equality exposes two added ones, even when the entries coincide. For any two such multisets, `collision_iff` proves that their sums agree under 007 exactly when they agree under 000.
+
+**First gap and next test.** The pool computes Sidon violations by counting excess representations over `A.sym 2`. The next step would be to relate these counts under translation and then compare the full predicates, including their domain condition. `Transfer` and `SameFamily` are statements only. No all-size feasibility theorem or optimum comparison is claimed here. The optional extension is deferred.
+
+**Evidence and assistance.** [Lean output and axiom reports](lean/review-logs/T2Review.txt). The author used AI help with tactics, debugging and checks. The original proofs are retained, including the direct two-multiset proof of `collision_iff`. Recheck from the repository root with `(cd lean && lake env lean Variatio/T2Review.lean)`.

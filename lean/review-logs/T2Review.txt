@@ -1,0 +1,18 @@
+Variatio · T2 review · 2026-12-25
+Base: 5da9c9c373f13cfad51c41c409727b8bfb01b458
+Lean (version 4.37.0-rc1, arm64-apple-darwin24.6.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
+mathlib: 31ce06eaadf4a200c0e1407c5f10953cf606b8f8
+Source SHA-256
+57a8d2f41bf69d0bbf0fe82a79f64d475f81a17527881db21eff3f3fa516a5b9  Variatio/Grammar.lean
+d9d871ca7fa27d0d0c4f8835f1ebd89357cd126783fb1065839be91e9b41181f  Variatio/Pool/T2.lean
+287efaad4f518c15d10773ce1337b033a51d4bd567a0da69d6e667d6a3288014  Variatio/T2Review.lean
+
+$ lake env lean Variatio/T2Review.lean
+(true, true)
+(false, false)
+(false, false)
+(true, true)
+'Variatio.T2Review.lift_card' depends on axioms: [propext, Quot.sound]
+'Variatio.T2Review.pair_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Variatio.T2Review.collision_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
