@@ -199,7 +199,7 @@ Of the 14 pending T3 variants, 12 carry the flag `never_binds` at sizes 10–16.
 
 ### Reviewing a pool
 
-The [review sheet](REVIEW.md) lists 27 pending decisions and 26 proposed merges. T1 is a useful starting point, with [three pending entries](decisions_dev_T1.jsonl) and nine proposed merges. For each pending entry, record `keep`, `drop` or `merge:<id>` with a reviewer, date and mathematical reason in the corresponding decision log. The exporter preserves these decisions. Applying them and freezing the experimental pool are separate steps.
+The generated pool flagged 27 rows and proposed 26 merges. The [T1 review](REVIEW.md#t1-review-for-2026-12-14) records [three keep decisions](decisions_dev_T1.jsonl) and checks all nine T1 proposals. The [T2 review](REVIEW.md#t2-core-review-for-2026-12-25) establishes pairwise collision equivalence for 007 and 000. There are 24 open decision rows. For each pending entry, record `keep`, `drop` or `merge:<id>` with a reviewer, date and mathematical reason in the corresponding decision log. The exporter preserves these decisions. Applying them and freezing the experimental pool are separate steps.
 
 In the 14 December review, T1-022 and T1-002 are discovered to have identical fingerprints for $N = 10, 11, \cdots, 16.$ At $N = 17,$ their optima are 5 and 4 respectively. The result has called a new paradigm to match the fingerprints of variations.
 

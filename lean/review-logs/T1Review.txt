@@ -1,0 +1,13 @@
+Variatio · T1 review · 2026-12-25
+Base: 5da9c9c373f13cfad51c41c409727b8bfb01b458
+Lean (version 4.37.0-rc1, arm64-apple-darwin24.6.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
+mathlib: 31ce06eaadf4a200c0e1407c5f10953cf606b8f8
+Source SHA-256
+57a8d2f41bf69d0bbf0fe82a79f64d475f81a17527881db21eff3f3fa516a5b9  Variatio/Grammar.lean
+a617c8d560b43211bef7c70d000d22f7a0d003572651ac820024868964ce88ea  Variatio/Pool/T1.lean
+b93e48793c6a82752a5885d2981988880e80a7aed8693f42a8089e8414e5502e  Variatio/T1Review.lean
+
+$ lake env lean Variatio/T1Review.lean
+[1, 3, 3, 0]
+[1, 3, 3, 0]
+exit 0
