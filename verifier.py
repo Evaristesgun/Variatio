@@ -140,6 +140,63 @@ def sidon_neighbors(maps, ranges):
     return Result
 
 
+def _run_c1_checks():
+    """Report every C1 case, then fail the run if any check failed."""
+    u = 2**80
+    s = u + 1
+    cases = [
+        (verify, "[]", [], None),
+        (verify, "[5]", [5], None),
+        (verify, "int32 [32768, 98304]", np.array([32768, 98304], dtype=np.int32), None),
+        (verify, "[1, 5, 7]", [1, 5, 7], ((1, 7), (5, 5))),
+        (greedy, "[]", [], []),
+        (greedy, "[5]", [5], [5]),
+        (greedy, "[7, 5, 1]", [7, 5, 1], [1, 5]),
+        (greedy, "[12, 9, 8, 1]", [12, 9, 8, 1], [1, 8, 9]),
+        (greedy, "1..30", range(1, 31),
+         [1, 2, 3, 4, 5, 6, 8, 9, 10, 13, 16, 17, 21, 22, 24, 25, 29]),
+        (verify, "stream [s, u]", iter([s, u]), None),
+        (greedy, "stream [s, u]", iter([s, u]), [u, s]),
+        (verify, "stream [5s, 7s, s]", iter([5 * s, 7 * s, s]), ((s, 7 * s), (5 * s, 5 * s))),
+        (greedy, "stream [5s, 7s, s]", iter([5 * s, 7 * s, s]), [s, 5 * s]),
+    ]
+    for function in (verify, greedy):
+        for roots in ([0], [2, 2], [True, 2], [1.5], [[1]], 5):
+            cases.append((function, repr(roots), roots, ValueError))
+
+    print("\nC1 checks (u = 2**80, s = u + 1)")
+    failures = 0
+    for function, label, roots, expected in cases:
+        try:
+            actual = function(roots)
+        except Exception as exc:
+            passed = expected is ValueError and isinstance(exc, ValueError)
+            outcome = f"{type(exc).__name__}: {exc}"
+        else:
+            passed = (
+                expected is not ValueError
+                and type(actual) is type(expected)
+                and actual == expected
+            )
+            outcome = repr(actual)
+            if passed and function is greedy:
+                passed = all(type(x) is int for x in actual)
+                if isinstance(roots, range):
+                    # Check validity independently of verify, including self-pairs.
+                    sums = {a * a + b * b for a in actual for b in actual if a <= b}
+                    passed = passed and len(actual) == 17 and len(sums) == 17 * 18 // 2
+                    outcome += f" (length {len(actual)}, {len(sums)} distinct sums)"
+        status = "PASS" if passed else "FAIL"
+        if not passed:
+            failures += 1
+            outcome += f" (expected {expected!r})"
+        print(f"{status} {function.__name__} {label} -> {outcome}")
+
+    print(f"C1: {len(cases) - failures}/{len(cases)} passed")
+    if failures:
+        raise AssertionError(f"{failures} C1 check(s) failed")
+
+
 if __name__ == "__main__":
     # Test largest_sidon(N)
     for N in range(1, 31):
@@ -216,3 +273,5 @@ if __name__ == "__main__":
     print("Full development slice:")
     for descriptor in full:
         print(descriptor)
+
+    _run_c1_checks()

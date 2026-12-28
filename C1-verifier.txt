@@ -1,0 +1,41 @@
+Variatio | C1 acceptance tests
+Base commit c86a2c727e4cb1a36c85ca857f71d89e1b85286c
+verifier.py SHA-256 731503538472d838dde232111cff904b0d13eb43b84885045289c85946e994f3
+Python 3.11.5 | NumPy 2.3.5
+$ python verifier.py
+30 : 0.4754529160018137   (18, [1, 2, 3, 4, 5, 6, 8, 9, 10, 16, 20, 21, 23, 24, 26, 27, 29, 30]) 
+
+All acceptance tests passed.
+Full development slice:
+('interval', 'cube', 'sidon', 'all', 'none')
+('interval', 'square', 'sidon', 'all', 'none')
+('interval', 'id', 'sidon', 'even', 'none')
+('interval', 'id', 'sidon', 'odd', 'none')
+
+C1 checks (u = 2**80, s = u + 1)
+PASS verify [] -> None
+PASS verify [5] -> None
+PASS verify int32 [32768, 98304] -> None
+PASS verify [1, 5, 7] -> ((1, 7), (5, 5))
+PASS greedy [] -> []
+PASS greedy [5] -> [5]
+PASS greedy [7, 5, 1] -> [1, 5]
+PASS greedy [12, 9, 8, 1] -> [1, 8, 9]
+PASS greedy 1..30 -> [1, 2, 3, 4, 5, 6, 8, 9, 10, 13, 16, 17, 21, 22, 24, 25, 29] (length 17, 153 distinct sums)
+PASS verify stream [s, u] -> None
+PASS greedy stream [s, u] -> [1208925819614629174706176, 1208925819614629174706177]
+PASS verify stream [5s, 7s, s] -> ((1208925819614629174706177, 8462480737302404222943239), (6044629098073145873530885, 6044629098073145873530885))
+PASS greedy stream [5s, 7s, s] -> [1208925819614629174706177, 6044629098073145873530885]
+PASS verify [0] -> ValueError: Roots must be positive and distinct
+PASS verify [2, 2] -> ValueError: Roots must be positive and distinct
+PASS verify [True, 2] -> ValueError: Expected an integer root
+PASS verify [1.5] -> ValueError: Expected an integer root
+PASS verify [[1]] -> ValueError: Expected an integer root
+PASS verify 5 -> ValueError: Expected an iterable of roots
+PASS greedy [0] -> ValueError: Roots must be positive and distinct
+PASS greedy [2, 2] -> ValueError: Roots must be positive and distinct
+PASS greedy [True, 2] -> ValueError: Expected an integer root
+PASS greedy [1.5] -> ValueError: Expected an integer root
+PASS greedy [[1]] -> ValueError: Expected an integer root
+PASS greedy 5 -> ValueError: Expected an iterable of roots
+C1: 25/25 passed
